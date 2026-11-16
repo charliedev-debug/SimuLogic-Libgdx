@@ -73,7 +73,7 @@ class HomeFragment : Fragment() {
                             recentProjectAdapter.notifyItemInserted(recentProjectAdapter.itemCount + 1)
                         }
                         if(projectOptions == null){
-                            ErrorDialog(requireContext(),"Corrupted file or incorrect binary file imported!").show()
+                            ErrorDialog(requireContext(),"Corrupted file, missing file or incorrect binary file imported!").show()
                         }
                     }
                 }

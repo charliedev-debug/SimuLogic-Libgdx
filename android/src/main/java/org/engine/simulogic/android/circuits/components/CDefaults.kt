@@ -18,7 +18,7 @@ class CDefaults {
         val randomHeight = 160f
         val segmentDisplayWidth = 82f
         val segmentDisplayHeight = 144f
-        val muxerSignalSpacing = 100f
+        val muxerSignalSpacing = 160f
         var linePointCountX = 3
         var linePointCountY = 2
         val lineWeight = 2f

@@ -16,6 +16,8 @@ class CRangeLine(val start: CNode, val end: CNode, val parentLine: LineMarker,  
     var isMovable = true
     fun setVisibility(visible: Boolean){
         isVisible = visible
+        start.selected = visible
+        end.selected = visible
     }
 
     override fun reset() {
@@ -69,22 +71,21 @@ class CRangeLine(val start: CNode, val end: CNode, val parentLine: LineMarker,  
                     when (start) {
                         parentLine.signals.first() -> {
                             parentLine.from.value.also {
-                                start.updatePosition(
-                                    it.getPosition().x + (x - start.getPosition().x),
-                                    it.getPosition().y
-                                )
-                                it.updatePosition(start.getPosition())
-                            }
-                            end.updatePosition(x, end.getPosition().y)
-                        }
-                        parentLine.signals.last() -> {
-                            parentLine.to.value.also {
-                                it.updatePosition(it.getCenter().x + (getCenter().x - it.getCenter().x),
+                                val dirX = sign(it.getPosition().x - getPosition().x)
+                                it.updatePosition(it.getCenter().x + (getCenter().x - it.getCenter().x) + (it.getWidth() / 2f * dirX),
                                     it.getPosition().y
                                 )
                                 isVisible = false
                             }
-                            //end.updatePosition(start.getPosition().x, end.getPosition().y)
+                        }
+                        parentLine.signals.last() -> {
+                            parentLine.to.value.also {
+                                val dirX = sign(it.getPosition().x - getPosition().x)
+                                it.updatePosition(it.getCenter().x + (getCenter().x - it.getCenter().x) + (it.getWidth() / 2f * dirX),
+                                    it.getPosition().y
+                                )
+                                isVisible = false
+                            }
                         }
                         else -> {
                             start.updatePosition(x, start.getPosition().y)
@@ -99,18 +100,17 @@ class CRangeLine(val start: CNode, val end: CNode, val parentLine: LineMarker,  
                     when (start) {
                         parentLine.signals.first()-> {
                             parentLine.from.value.also {
-                                start.updatePosition(
-                                    it.getPosition().x,
-                                    it.getPosition().y + (y - start.getPosition().y)
-                                )
-                                it.updatePosition(start.getPosition())
+                                val dirY = sign(it.getPosition().y - getPosition().y)
+                                it.updatePosition(it.getPosition().x,it.getCenter().y +
+                                    (getCenter().y - it.getCenter().y) + (it.getHeight() / 2f * dirY))
                             }
-                            end.updatePosition(end.getPosition().x, y)
+                            isVisible = false
                         }
                         parentLine.signals.last() -> {
                             parentLine.to.value.also {
-                                it.updatePosition(it.getPosition().x,it.getCenter().y +
-                                    (getCenter().y - it.getCenter().y))
+                                val dirY = sign(it.getPosition().y - getPosition().y)
+                                it.updatePosition(it.getPosition().x ,it.getCenter().y +
+                                    (getCenter().y - it.getCenter().y) + (it.getHeight() / 2f * dirY))
                             }
                             isVisible = false
                         }

@@ -137,7 +137,67 @@ class LineMarker(
     fun initialize(scene: PlayGroundScene, connection: Connection) {
         val signalFrom = if(isSourceSignal()) from.value else from.value.signals[signalFrom]
         val signalTo = if(isDestinationSignal()) to.value else to.value.signals[signalTo]
-        val wirePathRouter = WirePathRouter(connection, scene)
+
+        val countPoint = linePointCountX + linePointCountY
+
+        val diffX = signalFrom.getPosition().x - signalTo.getPosition().x
+        val diffY = signalFrom.getPosition().y - signalTo.getPosition().y
+        var signalIndex = 0
+        signals.add(
+            CSignal(
+                signalFrom.getPosition().x,
+                signalFrom.getPosition().y,
+                CTypes.SIGNAL_RANGE_POINT,
+                signalIndex,
+                scene
+            ).apply {
+                parent = this@LineMarker
+            })
+
+
+        if(abs(diffX) > abs(diffY)){
+            signalIndex++
+            for (i in 0 until countPoint){
+                signals.add(
+                    CSignal(
+                        signalTo.getPosition().x,
+                        signalFrom.getPosition().y,
+                        CTypes.SIGNAL_RANGE_POINT,
+                        signalIndex++,
+                        scene
+                    ).apply {
+                        parent = this@LineMarker
+                    })
+            }
+        }else{
+            signalIndex++
+            for (i in 0 until countPoint){
+                signals.add(
+                    CSignal(
+                        signalFrom.getPosition().x,
+                        signalTo.getPosition().y,
+                        CTypes.SIGNAL_RANGE_POINT,
+                        signalIndex++,
+                        scene
+                    ).apply {
+                        parent = this@LineMarker
+                    })
+            }
+        }
+
+        signals.add(
+            CSignal(
+                signalTo.getPosition().x,
+                signalTo.getPosition().y,
+                CTypes.SIGNAL_RANGE_POINT,
+                signalIndex,
+                scene
+            ).apply {
+                parent = this@LineMarker
+            })
+
+
+       /* val wirePathRouter = WirePathRouter(connection, scene)
         wirePathRouter.route(signalFrom, signalTo).also { pathQueue ->
             var countPoint = linePointCountX + linePointCountY
             val startNode = pathQueue.removeFirst()
@@ -204,7 +264,7 @@ class LineMarker(
             /* enables user to access the wire nodes easily without moving the components they are connected to
             * this is because sometimes the nodes overlaps with the components. So we make sure the nodes are not
             * overlapping the components by moving in by a small offset just enough for the user to move the nodes independently*/
-            for(i in 1 until signals.size - 2){
+           for(i in 1 until signals.size - 2){
                 val current = signals[i]
                 val next = signals[i + 1]
                 val prev = signals[i - 1]
@@ -220,8 +280,9 @@ class LineMarker(
                     current.updatePosition(x, y)
                 }
             }
+        }*/
 
-        }
+
         //initialize(scene)
         createMarker(scene)
         previousFromPosition.set(from.value.getPosition())
@@ -510,6 +571,7 @@ class LineMarker(
         val signalTo =  if (isDestinationSignal()) to.value else to.value.signals[signalTo]
         val pFrom = signalFrom.getPosition()
         val pTo = signalTo.getPosition()
+        var isRangeLineSelected = false
         // the first and last marker come from the origin node
         if (signals.isNotEmpty()) {
             signals[0].updatePosition(pFrom.x, pFrom.y)
@@ -518,6 +580,10 @@ class LineMarker(
 
         for (i in 0 until signals.size) {
             signals[i].update()
+        }
+
+        lineRect.onEach { rect->
+            isRangeLineSelected = isRangeLineSelected || rect.isVisible
         }
 
         // autocorrects the line segments positions
@@ -547,13 +613,13 @@ class LineMarker(
                  val a  = signals[i - 1]
                  val b = signals[i]
                  val c = signals[i + 1]
-                if(a.getPosition().x != b.getPosition().x && !a.selected && !b.selected){
+                if(a.getPosition().x != b.getPosition().x && (!a.selected && !b.selected|| isRangeLineSelected)){
                     if(b.getPosition().y == c.getPosition().y){
                         b.updatePosition(a.getPosition().x,b.getPosition().y)
                     }else if(b.getPosition().x == c.getPosition().x){
                         b.updatePosition(b.getPosition().x,a.getPosition().y)
                     }
-                }else if(a.getPosition().y != b.getPosition().y && !a.selected && !b.selected){
+                }else if(a.getPosition().y != b.getPosition().y && (!a.selected && !b.selected|| isRangeLineSelected)){
                     if(b.getPosition().x == c.getPosition().x){
                         b.updatePosition(b.getPosition().x,a.getPosition().y)
                     }else if(b.getPosition().y == c.getPosition().y){
@@ -565,13 +631,13 @@ class LineMarker(
                 val a  = signals[i]
                 val b = signals[i - 1]
                 val c = signals[i - 2]
-                if(a.getPosition().x != b.getPosition().x&& !a.selected && !b.selected){
+                if(a.getPosition().x != b.getPosition().x&&  (!a.selected && !b.selected|| isRangeLineSelected)){
                     if(b.getPosition().y == c.getPosition().y){
                         b.updatePosition(a.getPosition().x,b.getPosition().y)
                     }else if(b.getPosition().x == c.getPosition().x){
                         b.updatePosition(b.getPosition().x,a.getPosition().y)
                     }
-                }else if(a.getPosition().y != b.getPosition().y&& !a.selected && !b.selected){
+                }else if(a.getPosition().y != b.getPosition().y&&  (!a.selected && !b.selected|| isRangeLineSelected)){
                     if(b.getPosition().x == c.getPosition().x){
                         b.updatePosition(b.getPosition().x,a.getPosition().y)
                     }else if(b.getPosition().y == c.getPosition().y){
@@ -582,7 +648,7 @@ class LineMarker(
             for (i in 1 until signals.size - 1) {
                 val a = signals[i - 1]
                 val b = signals[i]
-                if (a.getPosition().x != b.getPosition().x && a.getPosition().y != b.getPosition().y && !a.selected && !b.selected) {
+                if (a.getPosition().x != b.getPosition().x && a.getPosition().y != b.getPosition().y &&  (!a.selected && !b.selected|| isRangeLineSelected)) {
                     val distX = abs(b.getPosition().x - a.getPosition().x)
                     val distY = abs(b.getPosition().y - a.getPosition().y)
                     if (distX < distY) {
@@ -596,7 +662,7 @@ class LineMarker(
             for (i in signals.size - 1 downTo 2) {
                 val a = signals[i]
                 val b = signals[i - 1]
-                if (a.getPosition().x != b.getPosition().x && a.getPosition().y != b.getPosition().y && !a.selected && !b.selected) {
+                if (a.getPosition().x != b.getPosition().x && a.getPosition().y != b.getPosition().y &&  (!a.selected && !b.selected|| isRangeLineSelected)) {
                     val distX = abs(b.getPosition().x - a.getPosition().x)
                     val distY = abs(b.getPosition().y - a.getPosition().y)
                     if (distX < distY) {
