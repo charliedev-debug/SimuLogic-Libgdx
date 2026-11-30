@@ -63,5 +63,7 @@ enum class CTypes {
     DECODER_2_4,
     DECODER_3_8,
     DECODER_4_16,
+    INTEGRATED_CIRCUIT,
+    INTEGRATED_CIRCUIT_IO,
     NONE
 }

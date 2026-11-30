@@ -15,6 +15,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         android:background="@drawable/bottom_sheet_shape"
         android:orientation="vertical">
 
@@ -253,7 +254,7 @@
                     android:layout_marginBottom="25dp"
                     android:background="?attr/colorOutline" />
                 <LinearLayout
-                    android:visibility="gone"
+                    android:visibility="visible"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="5dp"

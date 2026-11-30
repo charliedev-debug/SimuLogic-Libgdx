@@ -73,6 +73,12 @@ class ComponentFloatingBottomSheet(private val listener: IComponentAdapterListen
         const val ENCODER_4_2_COMPONENT = "ENCODE 4-2"
         const val ENCODER_8_3_COMPONENT = "ENCODE 8-3"
         const val ENCODER_16_4_COMPONENT = "ENCODE 16-4"
+        const val INTEGRATED_CIRCUIT = "INTEGRATED CIRCUIT"
+        const val INTEGRATED_CIRCUIT_INPUT_TOP = "IO TOP"
+        const val INTEGRATED_CIRCUIT_INPUT_BOTTOM = "IO BOTTOM"
+        const val INTEGRATED_CIRCUIT_INPUT_RIGHT = "IO RIGHT"
+        const val INTEGRATED_CIRCUIT_INPUT_LEFT = "IO LEFT"
+
     }
     private var isPremiumUser = false
     private val userSettings = UserSettings()
@@ -154,12 +160,16 @@ class ComponentFloatingBottomSheet(private val listener: IComponentAdapterListen
         generalAdapter.insert(PULSE_BUTTON_COMPONENT, R.drawable.pulse_button_off,isPremium = true)
         generalAdapter.insert(RANDOM_COMPONENT, R.drawable.random)
         generalAdapter.insert(TEXT_COMPONENT, R.drawable.text)
-        generalAdapter.insert(DATA_BUS_COMPONENT, R.drawable.data_bus)
+        generalAdapter.insert(INTEGRATED_CIRCUIT_INPUT_TOP, R.drawable.point_component)
+        generalAdapter.insert(INTEGRATED_CIRCUIT_INPUT_BOTTOM, R.drawable.point_component)
+        generalAdapter.insert(INTEGRATED_CIRCUIT_INPUT_RIGHT, R.drawable.point_component)
+        generalAdapter.insert(INTEGRATED_CIRCUIT_INPUT_LEFT, R.drawable.point_component)
+         //generalAdapter.insert(DATA_BUS_COMPONENT, R.drawable.data_bus)
         //  generalAdapter.insert(DATA_BUS_FAN_OUT_COMPONENT, R.drawable.data_bus)
         generalAdapter.insert(CHANNEL_COMPONENT, R.drawable.channel)
         generalAdapter.showPremiumIndicator = !isPremiumUser
         val templateAdapter = ComponentViewAdapter()
-        templateAdapter.insert(CUSTOM_COMPONENT, R.drawable.template)
+        templateAdapter.insert(INTEGRATED_CIRCUIT, R.drawable.template)
         templateAdapter.insert(BCD_DISPLAY_COMPONENT, R.drawable.bcd_display)
         templateAdapter.showPremiumIndicator = !isPremiumUser
         val arithmeticUnitAdapter = ComponentViewAdapter()

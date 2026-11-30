@@ -16,6 +16,7 @@ import org.engine.simulogic.android.PremiumPurchaseActivity
 import org.engine.simulogic.android.SimulationLoop
 import org.engine.simulogic.android.circuits.components.CDefaults
 import org.engine.simulogic.android.circuits.components.CNode
+import org.engine.simulogic.android.circuits.components.ics.CCircuitIO
 import org.engine.simulogic.android.circuits.components.other.Pallete
 import org.engine.simulogic.android.circuits.storage.ProjectOptions
 import org.engine.simulogic.android.circuits.storage.UserSettings
@@ -243,6 +244,10 @@ class SimulationFragment : AndroidFragmentApplication() {
 
                     "UnGroup" ->{
                         simulationLoop.componentManager.removeGroup()
+                    }
+
+                    "BuildIC"->{
+                        simulationLoop.componentManager.loadIntegratedCircuit()
                     }
 
                     "Redo" -> {
@@ -548,6 +553,24 @@ class SimulationFragment : AndroidFragmentApplication() {
                 ComponentFloatingBottomSheet.DECODER_2_4_COMPONENT ->{
                     simulationLoop.componentManager.insertCDecoder23()
                 }
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT ->{
+                    simulationLoop.componentManager.loadIntegratedCircuit()
+                }
+
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_INPUT_TOP->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.INPUT_TOP)
+                }
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_INPUT_BOTTOM->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.INPUT_BOTTOM)
+                }
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_INPUT_LEFT->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.INPUT_LEFT)
+                }
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_INPUT_RIGHT->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.INPUT_RIGHT)
+                }
+
+
             }
         }
         return initializeForView(simulationLoop, configuration)

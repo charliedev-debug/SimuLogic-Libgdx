@@ -9,6 +9,7 @@ import org.engine.simulogic.android.circuits.logic.events.EventAndThreeInputComm
 import org.engine.simulogic.android.circuits.logic.events.EventBcdDisplayCommand
 import org.engine.simulogic.android.circuits.logic.events.EventBridge
 import org.engine.simulogic.android.circuits.logic.events.EventChannelCommand
+import org.engine.simulogic.android.circuits.logic.events.EventCircuitIOCommand
 import org.engine.simulogic.android.circuits.logic.events.EventClockCommand
 import org.engine.simulogic.android.circuits.logic.events.EventCopyCommand
 import org.engine.simulogic.android.circuits.logic.events.EventCutCommand
@@ -23,6 +24,7 @@ import org.engine.simulogic.android.circuits.logic.events.EventFipFlopCommand
 import org.engine.simulogic.android.circuits.logic.events.EventFullAdderCommand
 import org.engine.simulogic.android.circuits.logic.events.EventHalfAdderCommand
 import org.engine.simulogic.android.circuits.logic.events.EventInsertGroupCommand
+import org.engine.simulogic.android.circuits.logic.events.EventIntegratedCircuitCommand
 import org.engine.simulogic.android.circuits.logic.events.EventJKFlipFlopCommand
 import org.engine.simulogic.android.circuits.logic.events.EventLabelAnchorCommand
 import org.engine.simulogic.android.circuits.logic.events.EventLabelCommand
@@ -521,6 +523,32 @@ class ComponentManager(private val projectOptions: ProjectOptions,private val fo
             snapAlign.getSnapCoordinates(position).also { coordinates ->
                 eventBridge.insertCommand(EventEncoderCommand(Vector2(coordinates),font,
                     "ENCODE 4-2",connection, gestureListener.commandHistory, scene))
+            }
+        }
+    }
+
+    fun loadIntegratedCircuit(){
+        gestureListener.rectPointer.getPosition().also { position->
+            snapAlign.getSnapCoordinates(position).also { coordinates->
+                eventBridge.insertCommand(
+                    EventIntegratedCircuitCommand(
+                        Vector2(coordinates),
+                        font,
+                        "IC",
+                        connection,
+                        gestureListener,
+                        scene
+                    )
+                )
+            }
+        }
+    }
+
+    fun insertIOCircuitInput(ioDirection: Int){
+        gestureListener.rectPointer.getPosition().also { position->
+            snapAlign.getSnapCoordinates(position).also { coordinates->
+                eventBridge.insertCommand(EventCircuitIOCommand(Vector2(coordinates),
+                    ioDirection,connection,gestureListener.commandHistory,scene))
             }
         }
     }

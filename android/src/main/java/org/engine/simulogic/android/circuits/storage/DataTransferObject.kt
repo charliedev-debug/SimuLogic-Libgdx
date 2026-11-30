@@ -35,6 +35,8 @@ import org.engine.simulogic.android.circuits.components.gates.CXnor
 import org.engine.simulogic.android.circuits.components.gates.CXor
 import org.engine.simulogic.android.circuits.components.generators.CClock
 import org.engine.simulogic.android.circuits.components.generators.CRandom
+import org.engine.simulogic.android.circuits.components.ics.CCircuitIO
+import org.engine.simulogic.android.circuits.components.ics.CIntCircuit
 import org.engine.simulogic.android.circuits.components.latches.CLatch
 import org.engine.simulogic.android.circuits.components.latches.CSRLatch
 import org.engine.simulogic.android.circuits.components.lines.LineMarker
@@ -116,6 +118,8 @@ class DataTransferObject {
     )
 
     data class LabelAnchorHelper(val label: CLabel, val anchorEntityId:Int, val alignment:Int)
+
+    data class ICHelper(val ic: CIntCircuit, val indices: MutableList<Int>)
 
     fun writeData(
         projectOptions: ProjectOptions,
@@ -213,6 +217,17 @@ class DataTransferObject {
                         stream.write(component.channelId.toByteArray(Charsets.UTF_8))
                         stream.writeInt(component.channelType)
                     }
+
+                    is CIntCircuit->{
+                        stream.writeInt(component.intCircuitConnection.size())
+                        component.intCircuitConnection.onEach { circuit->
+                            stream.writeInt(circuit.value.id)
+                        }
+                    }
+
+                    is CCircuitIO->{
+                        stream.writeInt(component.ioDirection)
+                    }
                 }
             }
 
@@ -309,6 +324,7 @@ class DataTransferObject {
         val stream = DataInputStream(BufferedInputStream(file.read()))
         val groups = mutableListOf<CGroup>()
         val textAnchors = mutableListOf<LabelAnchorHelper>()
+        val ics = mutableListOf<ICHelper>()
         try {
             val identifier = stream.readInt()
             if (identifier != IDENTIFIER) throw IOException("Corrupt or Not a circuit file")
@@ -390,6 +406,20 @@ class DataTransferObject {
                     stream.readFully(channelIdText)
                 }
                 val channelType = if (type == CTypes.CHANNEL) stream.readInt() else 0
+
+                // load IC indices
+                var icIndicesLength = if(type == CTypes.INTEGRATED_CIRCUIT) stream.readInt() else 0
+                val icIndices  = mutableListOf<Int>()
+                if(type == CTypes.INTEGRATED_CIRCUIT){
+                    while (icIndicesLength > 0){
+                        icIndices.add(stream.readInt())
+                        icIndicesLength--
+                    }
+                }
+
+                // load IO circuit direction
+                val ioDirection = if(type == CTypes.INTEGRATED_CIRCUIT_IO) stream.readInt() else 0
+
                 when (type) {
                     CTypes.AND -> {
                         connection.insertNode(ListNode(CAnd(x, y, rotation, scene)))
@@ -652,17 +682,32 @@ class DataTransferObject {
                     CTypes.DECODER_4_16->{
                         connection.insertNode(ListNode(CDecoder(x, y, rotation, "DECODE 4-16", font,connection,scene)))
                     }
+                    CTypes.INTEGRATED_CIRCUIT->{
+                        connection.insertNode(ListNode(CIntCircuit(x, y, rotation, "IC", font,connection,scene).also { circuit ->
+                            ics.add(ICHelper(circuit,icIndices))
+                        }))
+                    }
+
+                    CTypes.INTEGRATED_CIRCUIT_IO ->{
+                        connection.insertNode(ListNode(CCircuitIO(x, y, rotation, ioDirection, scene)))
+                    }
                     else -> {
                         throw IOException("Unknown component exception $type")
                     }
                 }
             }
 
-            groups.forEach {
-                it.loadFromIds(connection)
+            groups.forEach { group->
+                group.loadFromIds(connection)
             }
             textAnchors.onEach {data->
                 data.label.anchor = CAnchor(connection[data.anchorEntityId].value,data.alignment)
+            }
+            ics.onEach { helper->
+                helper.indices.forEach { cIndex->
+                    helper.ic.intCircuitConnection.insertNode(connection[cIndex])
+                }
+                helper.ic.buildIntegratedCircuit()
             }
             val nestedLineMarkerList = mutableListOf<NestedLineMarkerHelper>()
             try {
@@ -868,7 +913,6 @@ class DataTransferObject {
                 }
                 throw eof
             }
-
 
         } catch (eof: EOFException) {
             eof.printStackTrace()

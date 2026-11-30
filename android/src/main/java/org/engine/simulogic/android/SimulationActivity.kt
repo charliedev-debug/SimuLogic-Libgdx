@@ -233,6 +233,7 @@ class SimulationActivity : AppCompatActivity(), AndroidFragmentApplication.Callb
             insert("A-Label", "A-Label", false, R.drawable.text_anchor,true)
             insert("Group", "Group", false, R.drawable.group)
             insert("UnGroup", "UnGroup", false, R.drawable.ungroup)
+            insert("BuildIC", "BuildIC", true, R.drawable.ungroup)
             insert("Undo", "Undo", false, R.drawable.undo)
             insert("Redo", "Redo", false, R.drawable.redo)
             insert("Cut", "Cut", false, R.drawable.cut)
