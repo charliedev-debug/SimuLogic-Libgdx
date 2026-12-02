@@ -20,10 +20,10 @@ class CCircuitIO (x:Float, y:Float, rotationDirection:Int, val ioDirection: Int,
        var INPUT_BOTTOM = 1
        var INPUT_LEFT = 2
        var INPUT_RIGHT = 3
-       var OUTPUT_TOP = 0
-       var OUTPUT_BOTTOM = 1
-       var OUTPUT_LEFT = 2
-       var OUTPUT_RIGHT = 3
+       var OUTPUT_TOP = 4
+       var OUTPUT_BOTTOM = 5
+       var OUTPUT_LEFT = 6
+       var OUTPUT_RIGHT = 7
     }
     constructor(x:Float, y:Float, ioDirection: Int,scene: PlayGroundScene):this(x, y, ROTATE_RIGHT, ioDirection,scene)
     init {

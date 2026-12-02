@@ -22,6 +22,8 @@ class QuadTree(center:Vector2, private val width:Float, private val height:Float
     private var bottomRightQuadTree:QuadTree? = null
     private var qItems= mutableListOf<QNode>()
     private var depth = 0
+    private var MAX_DEPTH = 200
+    private var CAPACITY = 3000
     var itemsTotal = 0
     var lines = mutableListOf<CLine>()
     init {
@@ -92,7 +94,7 @@ class QuadTree(center:Vector2, private val width:Float, private val height:Float
         if(!contains(data.value.getBoundingBox())){
             return
         }
-        if(rect.getWidth() <= 100f || rect.getHeight() <= 100f){
+        if((rect.getWidth() <= 400f || rect.getHeight() <= 400f)){
             qItems.add(QNode(data))
             return
         }

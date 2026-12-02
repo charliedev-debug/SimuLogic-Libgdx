@@ -9,6 +9,8 @@ import com.badlogic.gdx.math.Vector3
 import org.engine.simulogic.android.circuits.components.gates.CSignal
 import org.engine.simulogic.android.circuits.components.interfaces.ICollidable
 import org.engine.simulogic.android.circuits.components.interfaces.IExecutable
+import org.engine.simulogic.android.circuits.components.other.CAnchor
+import org.engine.simulogic.android.circuits.components.other.CLabel
 import org.engine.simulogic.android.scene.Entity
 
 open class CNode : Entity(), ICollidable,IExecutable{

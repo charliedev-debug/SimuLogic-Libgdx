@@ -120,6 +120,7 @@ class DataTransferObject {
     data class LabelAnchorHelper(val label: CLabel, val anchorEntityId:Int, val alignment:Int)
 
     data class ICHelper(val ic: CIntCircuit, val indices: MutableList<Int>)
+    data class ICIOHelper(val circuitIO: CCircuitIO, val ioLabelId:Int)
 
     fun writeData(
         projectOptions: ProjectOptions,
@@ -227,6 +228,12 @@ class DataTransferObject {
 
                     is CCircuitIO->{
                         stream.writeInt(component.ioDirection)
+                        if(component.anchoredText != null && component.anchoredText!!.isRemoved){
+                            stream.writeInt(component.anchoredText?.id?:-1)
+                        }else{
+                            stream.writeInt(-1)
+                        }
+
                     }
                 }
             }
@@ -325,6 +332,7 @@ class DataTransferObject {
         val groups = mutableListOf<CGroup>()
         val textAnchors = mutableListOf<LabelAnchorHelper>()
         val ics = mutableListOf<ICHelper>()
+        val ios = mutableListOf<ICIOHelper>()
         try {
             val identifier = stream.readInt()
             if (identifier != IDENTIFIER) throw IOException("Corrupt or Not a circuit file")
@@ -419,6 +427,8 @@ class DataTransferObject {
 
                 // load IO circuit direction
                 val ioDirection = if(type == CTypes.INTEGRATED_CIRCUIT_IO) stream.readInt() else 0
+                // load io text labels
+                val ioLabelId =if( type == CTypes.INTEGRATED_CIRCUIT_IO ) stream.readInt() else -1
 
                 when (type) {
                     CTypes.AND -> {
@@ -689,7 +699,9 @@ class DataTransferObject {
                     }
 
                     CTypes.INTEGRATED_CIRCUIT_IO ->{
-                        connection.insertNode(ListNode(CCircuitIO(x, y, rotation, ioDirection, scene)))
+                        connection.insertNode(ListNode(CCircuitIO(x, y, rotation, ioDirection, scene).also { circuitIO->
+                            ios.add(ICIOHelper(circuitIO, ioLabelId))
+                        }))
                     }
                     else -> {
                         throw IOException("Unknown component exception $type")
@@ -703,12 +715,23 @@ class DataTransferObject {
             textAnchors.onEach {data->
                 data.label.anchor = CAnchor(connection[data.anchorEntityId].value,data.alignment)
             }
+            ios.onEach { circuitIOHelper->
+                println("CircuitIOLabel id ${circuitIOHelper.ioLabelId}")
+                println("CircuitIOLabel id ${circuitIOHelper.ioLabelId}")
+                if(circuitIOHelper.ioLabelId != -1 && circuitIOHelper.ioLabelId < connection.size()) {
+                    val node = connection[circuitIOHelper.ioLabelId]
+                    if (node.value is CLabel) {
+                        circuitIOHelper.circuitIO.anchoredText = node.value
+                    }
+                }
+            }
             ics.onEach { helper->
                 helper.indices.forEach { cIndex->
                     helper.ic.intCircuitConnection.insertNode(connection[cIndex])
                 }
                 helper.ic.buildIntegratedCircuit()
             }
+
             val nestedLineMarkerList = mutableListOf<NestedLineMarkerHelper>()
             try {
                 while (true) {

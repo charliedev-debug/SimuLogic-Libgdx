@@ -8,6 +8,8 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
 import org.engine.simulogic.android.circuits.components.CTypes
 import org.engine.simulogic.android.circuits.components.gates.CSignal
+import org.engine.simulogic.android.circuits.components.other.CAnchor
+import org.engine.simulogic.android.circuits.components.other.CLabel
 import java.util.Collections
 
 abstract class Entity {
@@ -22,6 +24,7 @@ abstract class Entity {
     var id = 0
     var cameraClippingEnabled = true
     var snapAlignOriginPoints = false
+    var anchoredText :  CLabel ? = null
     companion object{
         const val ROTATE_RIGHT = 0
         const val ROTATE_BOTTOM = 1

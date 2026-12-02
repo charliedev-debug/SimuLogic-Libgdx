@@ -49,7 +49,8 @@ class WhatsNewDialog(context: Context) : Dialog(context) {
                 adapter.insert("Performance & new features",R.drawable.whats_new_performance_icon, isHeader = true)
                 adapter.insert("Added Encoders & Decoders",R.drawable.text_edit)
                 adapter.insert("Added Wire-Coloring",R.drawable.text_edit)
-               // adapter.insert("Solved bugs and issues",R.drawable.whats_new_bug_icon, isHeader = true)
+                adapter.insert("Solved bugs and issues",R.drawable.whats_new_bug_icon, isHeader = true)
+                adapter.insert("Lower memory usage / solved OutOfMemory errors",R.drawable.text_edit)
                 recyclerView.adapter = adapter
             }
         }

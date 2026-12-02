@@ -25,10 +25,12 @@ class EventLabelAnchorCommand (private val position: Vector2,
     override fun execute() {
         gestureListener.createAnchors(alignment).also { anchors ->
             for( anchor in anchors) {
-                ListNode(CLabel(font, fontSize, text, position.x, position.y, scene).also {
+                val label = CLabel(font, fontSize, text, position.x, position.y, scene).also {
                     it.color = EnvironmentTheme.colorOnBackground
                     it.anchor = anchor
-                }).also { node ->
+                    anchor.anchorEntity.anchoredText = it
+                }
+                ListNode(label).also { node ->
                     connection.insertNode(node)
                     gestureListener.commandHistory.execute(InsertCommand(node, connection))
                 }

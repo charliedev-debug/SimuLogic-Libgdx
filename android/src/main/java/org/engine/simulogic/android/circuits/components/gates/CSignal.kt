@@ -64,8 +64,11 @@ open class CSignal(x: Float, y: Float, type: CTypes, var signalIndex: Int, priva
 
     override fun update() {
         super.update()
-        updateColor(if(selected) CDefaults.INPUT_SELECTED_COLOR else CDefaults.INPUT_UNSELECTED_COLOR)
-
+        if(selected){
+            updateColor(CDefaults.INPUT_SELECTED_COLOR)
+        }else{
+            updateColor(if(value == SIGNAL_ACTIVE) CDefaults.SIGNAL_ACTIVE_COLOR else  CDefaults.INPUT_UNSELECTED_COLOR)
+        }
     }
 
     override fun clone(): CSignal {

@@ -570,6 +570,18 @@ class SimulationFragment : AndroidFragmentApplication() {
                     simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.INPUT_RIGHT)
                 }
 
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_OUTPUT_TOP->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.OUTPUT_TOP)
+                }
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_OUTPUT_BOTTOM->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.OUTPUT_BOTTOM)
+                }
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_OUTPUT_LEFT->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.OUTPUT_LEFT)
+                }
+                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_OUTPUT_RIGHT->{
+                    simulationLoop.componentManager.insertIOCircuitInput(CCircuitIO.OUTPUT_RIGHT)
+                }
 
             }
         }

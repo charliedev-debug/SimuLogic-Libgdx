@@ -14,6 +14,7 @@ import org.engine.simulogic.android.circuits.components.other.CAnchor
 import org.engine.simulogic.android.circuits.components.other.CLabel
 import org.engine.simulogic.android.circuits.components.other.CSprite
 import org.engine.simulogic.android.circuits.logic.Connection
+import org.engine.simulogic.android.circuits.logic.Executor
 import org.engine.simulogic.android.circuits.logic.ListNode
 import org.engine.simulogic.android.circuits.theme.EnvironmentTheme
 import org.engine.simulogic.android.scene.LayerEnums
@@ -30,11 +31,13 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
     private var centerLabelBanner : CSprite? = null
     private var previousActiveOutput: CSignal? = null
     val intCircuitConnection: Connection = Connection()
+    private val executor = Executor(intCircuitConnection)
     private var topIO = mutableListOf<ListNode>()
     private var bottomIO = mutableListOf<ListNode>()
     private var leftIO = mutableListOf<ListNode>()
     private var rightIO = mutableListOf<ListNode>()
     private var ioList = mutableListOf<ListNode>()
+    private var ioLabels = mutableListOf<ListNode?>()
     private var ioTopCount = 0
     private var ioBottomCount = 0
     private var ioLeftCount = 0
@@ -162,7 +165,7 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
             CSignal(getCenter().x, getCenter().y, when(io.ioDirection){
                 CCircuitIO.INPUT_TOP, CCircuitIO.INPUT_BOTTOM,CCircuitIO.INPUT_LEFT,CCircuitIO.INPUT_RIGHT->{
                     CTypes.SIGNAL_IN
-                }else -> CTypes.SIGNAL_OUT }, ioTopCount + i, scene).also { signal->
+                }else -> CTypes.SIGNAL_OUT },  i, scene).also { signal->
                 signals.add(signal)
             }
         }
@@ -173,7 +176,7 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
             CSignal(getCenter().x, getCenter().y, when(io.ioDirection){
                 CCircuitIO.INPUT_TOP, CCircuitIO.INPUT_BOTTOM,CCircuitIO.INPUT_LEFT,CCircuitIO.INPUT_RIGHT->{
                     CTypes.SIGNAL_IN
-                }else -> CTypes.SIGNAL_OUT }, ioTopCount + ioBottomCount + i, scene).also { signal->
+                }else -> CTypes.SIGNAL_OUT },  i, scene).also { signal->
                 signals.add(signal)
             }
         }
@@ -182,13 +185,36 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
             CSignal(getCenter().x, getCenter().y, when(io.ioDirection){
                 CCircuitIO.INPUT_TOP, CCircuitIO.INPUT_BOTTOM,CCircuitIO.INPUT_LEFT,CCircuitIO.INPUT_RIGHT->{
                     CTypes.SIGNAL_IN
-                }else -> CTypes.SIGNAL_OUT }, ioTopCount + ioBottomCount + ioLeftCount + i, scene).also { signal->
+                }else -> CTypes.SIGNAL_OUT },  i, scene).also { signal->
                 signals.add(signal)
             }
         }
 
         signals.forEach {
             attachChild(it)
+        }
+
+        signals.forEachIndexed { index, signal ->
+            val anchoredLabel = ioList[index].value.anchoredText
+            if(anchoredLabel != null) {
+                ListNode(
+                    CLabel(
+                        font,
+                        anchoredLabel.fontSize,
+                        anchoredLabel.text,
+                        signal.getPosition().x,
+                        signal.getPosition().y,
+                        scene
+                    ).also {
+                        it.color = EnvironmentTheme.colorOnBackground
+                        it.anchor = CAnchor(signal, anchoredLabel.anchor?.alignment?: CAnchor.ALIGN_TOP_LEFT)
+                    }).also { node ->
+                    node.value.collidable = false
+                    ioLabels.add(node)
+                }
+            }else{
+                ioLabels.add(null)
+            }
         }
 
         maxWidth = max(CDefaults.muxerSignalSpacing * 2f, maxWidth)
@@ -222,7 +248,41 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
     }
 
     override fun execute() {
+        for( i in 0 until ioTopCount) {
+            val io = ioList[i].value as CCircuitIO
+            if(io.ioDirection == CCircuitIO.INPUT_TOP){
+                io.signals[1].value = signals[i].value
+            }else if(io.ioDirection == CCircuitIO.OUTPUT_TOP){
+                signals[i].value = io.signals[0].value
+            }
+        }
 
+        for( i in ioTopCount until ioTopCount + ioBottomCount) {
+            val io = ioList[i].value as CCircuitIO
+            if(io.ioDirection == CCircuitIO.INPUT_BOTTOM){
+                io.signals[1].value = signals[i].value
+            }else if(io.ioDirection == CCircuitIO.OUTPUT_BOTTOM){
+                signals[i].value = io.signals[0].value
+            }
+        }
+
+        for( i in ioTopCount + ioBottomCount until ioTopCount + ioBottomCount + ioLeftCount) {
+            val io = ioList[i].value as CCircuitIO
+            if(io.ioDirection == CCircuitIO.INPUT_LEFT){
+                io.signals[1].value = signals[i].value
+            }else if(io.ioDirection == CCircuitIO.OUTPUT_LEFT){
+                signals[i].value = io.signals[0].value
+            }
+        }
+        for( i in ioTopCount + ioBottomCount + ioLeftCount until ioTopCount + ioBottomCount + ioLeftCount + ioRightCount) {
+            val io = ioList[i].value as CCircuitIO
+            if(io.ioDirection == CCircuitIO.INPUT_RIGHT){
+                io.signals[1].value = signals[i].value
+            }else if(io.ioDirection == CCircuitIO.OUTPUT_RIGHT){
+                signals[i].value = io.signals[0].value
+            }
+        }
+        executor.execute()
     }
 
     override fun attachSelf() {
@@ -283,11 +343,9 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
             ROTATE_RIGHT->{
                 if(ioTopCount != 0) {
                     arrangeIOTop(signalLineMarkers, 0, ioTopCount)
-                    resizeLayout(maxWidth, selectorHeight)
                 }
                 if(ioBottomCount != 0) {
                     arrangeIOBottom(signalLineMarkers, ioTopCount, ioTopCount + ioBottomCount)
-                    resizeLayout(maxWidth, selectorHeight)
                 }
                 if(ioLeftCount != 0) {
                     arrangeIOLeft(
@@ -303,6 +361,7 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
                         ioTopCount + ioBottomCount + ioLeftCount + ioRightCount
                     )
                 }
+                resizeLayout(maxWidth, selectorHeight)
             }
             ROTATE_LEFT->{
 
@@ -335,6 +394,9 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
         }
 
         textTitleLabel?.update()
+        ioLabels.onEach {
+            it?.update()
+        }
         centerLabelBanner?.updatePosition(getPosition())
     }
 
