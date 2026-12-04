@@ -246,8 +246,16 @@ class SimulationFragment : AndroidFragmentApplication() {
                         simulationLoop.componentManager.removeGroup()
                     }
 
-                    "BuildIC"->{
-                        simulationLoop.componentManager.loadIntegratedCircuit()
+                    "CreateIC"->{
+                        if(simulationLoop.componentManager.isIntegratedCircuitValid()){
+                            simulationLoop.componentManager.loadIntegratedCircuit()
+                        }else{
+                            InfoDialog(requireContext(),"Invalid operation no input & output IC component detected!", "Invalid").show()
+                        }
+                    }
+
+                    "UnmaskIC"->{
+                        simulationLoop.componentManager.unMaskIntegratedCircuit()
                     }
 
                     "Redo" -> {

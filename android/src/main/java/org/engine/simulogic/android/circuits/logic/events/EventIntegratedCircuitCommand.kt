@@ -18,6 +18,7 @@ class EventIntegratedCircuitCommand (private val position: Vector2,
                                      private val scene: PlayGroundScene) : Command() {
 
     override fun execute() {
+        if(gestureListener.collisionDetector.isEmpty()) return
         val commandHistory = gestureListener.commandHistory
         ListNode(CIntCircuit(position.x, position.y, id, font, connection, scene).also { circuit ->
             // only insert components, ignore lines and signals

@@ -27,8 +27,8 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
     private val lines = mutableListOf<CLine>()
     private val signalLineMarkers = mutableListOf<CLine>()
     private val signalSignalLabelMarker = mutableListOf<ListNode>()
-    private var textTitleLabel: ListNode?= null
     private var centerLabelBanner : CSprite? = null
+    private var centerLabelTexture = "IC"
     private var previousActiveOutput: CSignal? = null
     val intCircuitConnection: Connection = Connection()
     private val executor = Executor(intCircuitConnection)
@@ -82,19 +82,10 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
         scene.getLayerById(LayerEnums.GATE_LAYER.name).also { layer ->
             layer.attachChild(this)
         }
-        /*scene.getLayerById(LayerEnums.GATE_LAYER.name).also { layer ->
+        scene.getLayerById(LayerEnums.GATE_LAYER.name).also { layer ->
             centerLabelBanner = CSprite(x, y, 100f, 50f,centerLabelTexture, EnvironmentTheme.colorOnBackground,scene).also {
                 layer.attachChild(it)
             }
-        }*/
-
-
-        ListNode(CLabel(font, 50f, "IC", x, y, scene).also {
-            it.color = EnvironmentTheme.colorOnBackground
-            it.anchor = CAnchor(this, CAnchor.ALIGN_TOP_LEFT)
-        }).also { node ->
-            node.value.collidable = false
-            textTitleLabel = node
         }
 
     }
@@ -303,7 +294,6 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
                 layer.attachChild(it)
             }
         }
-        textTitleLabel?.attachSelf()
         signalSignalLabelMarker.forEach {
             it.attachSelf()
         }
@@ -318,7 +308,6 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
         lines.forEach { it.detachSelf() }
         signals.forEach { it.detachSelf() }
         centerLabelBanner?.detachSelf()
-        textTitleLabel?.detachSelf()
         signalSignalLabelMarker.forEach {
             it.detachSelf()
         }
@@ -392,8 +381,6 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
         data.forEach {
             it.update()
         }
-
-        textTitleLabel?.update()
         ioLabels.onEach {
             it?.update()
         }

@@ -3,6 +3,7 @@ package org.engine.simulogic.android.circuits.logic
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.math.Vector2
 import org.engine.simulogic.android.circuits.components.buses.CFanOutBus
+import org.engine.simulogic.android.circuits.components.ics.CCircuitIO
 import org.engine.simulogic.android.circuits.components.other.Pallete
 import org.engine.simulogic.android.circuits.logic.events.EventAndCommand
 import org.engine.simulogic.android.circuits.logic.events.EventAndThreeInputCommand
@@ -53,6 +54,7 @@ import org.engine.simulogic.android.circuits.logic.events.EventSSDisplayCommand
 import org.engine.simulogic.android.circuits.logic.events.EventSplitConnectionCommand
 import org.engine.simulogic.android.circuits.logic.events.EventTFlipFlopCommand
 import org.engine.simulogic.android.circuits.logic.events.EventUndoCommand
+import org.engine.simulogic.android.circuits.logic.events.EventUnmaskIntegratedCircuitCommand
 import org.engine.simulogic.android.circuits.logic.events.EventXnorCommand
 import org.engine.simulogic.android.circuits.logic.events.EventXorCommand
 import org.engine.simulogic.android.circuits.storage.DataTransferObject
@@ -527,6 +529,18 @@ class ComponentManager(private val projectOptions: ProjectOptions,private val fo
         }
     }
 
+    fun isIntegratedCircuitValid(): Boolean{
+        var hasIO = false
+        for(i in 0 until gestureListener.collisionDetector.selectedItems.size){
+            val item = gestureListener.collisionDetector.selectedItems[i]
+            if(item.subject is CCircuitIO){
+                hasIO = true
+                break
+            }
+        }
+        return hasIO
+    }
+
     fun loadIntegratedCircuit(){
         gestureListener.rectPointer.getPosition().also { position->
             snapAlign.getSnapCoordinates(position).also { coordinates->
@@ -542,6 +556,10 @@ class ComponentManager(private val projectOptions: ProjectOptions,private val fo
                 )
             }
         }
+    }
+
+    fun unMaskIntegratedCircuit(){
+        eventBridge.insertCommand(EventUnmaskIntegratedCircuitCommand(gestureListener))
     }
 
     fun insertIOCircuitInput(ioDirection: Int){

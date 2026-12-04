@@ -168,7 +168,7 @@ class ComponentFloatingBottomSheet(private val listener: IComponentAdapterListen
         generalAdapter.insert(CHANNEL_COMPONENT, R.drawable.channel)
         generalAdapter.showPremiumIndicator = !isPremiumUser
         val templateAdapter = ComponentViewAdapter()
-        templateAdapter.insert(INTEGRATED_CIRCUIT, R.drawable.template)
+        templateAdapter.insert(INTEGRATED_CIRCUIT, R.drawable.ic_import)
         templateAdapter.insert(INTEGRATED_CIRCUIT_INPUT_TOP, R.drawable.ic_i_top)
         templateAdapter.insert(INTEGRATED_CIRCUIT_INPUT_BOTTOM, R.drawable.ic_i_btm)
         templateAdapter.insert(INTEGRATED_CIRCUIT_INPUT_RIGHT, R.drawable.ic_i_rgt)
