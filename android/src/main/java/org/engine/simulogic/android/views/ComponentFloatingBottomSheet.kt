@@ -73,7 +73,7 @@ class ComponentFloatingBottomSheet(private val listener: IComponentAdapterListen
         const val ENCODER_4_2_COMPONENT = "ENCODE 4-2"
         const val ENCODER_8_3_COMPONENT = "ENCODE 8-3"
         const val ENCODER_16_4_COMPONENT = "ENCODE 16-4"
-        const val INTEGRATED_CIRCUIT = "IMPORT IC"
+        const val IMPORT_INTEGRATED_CIRCUIT = "IMPORT IC"
         const val INTEGRATED_CIRCUIT_INPUT_TOP = "IC IN TOP"
         const val INTEGRATED_CIRCUIT_INPUT_BOTTOM = "IC IN BOTTOM"
         const val INTEGRATED_CIRCUIT_INPUT_RIGHT = "IC IN RIGHT"
@@ -168,7 +168,7 @@ class ComponentFloatingBottomSheet(private val listener: IComponentAdapterListen
         generalAdapter.insert(CHANNEL_COMPONENT, R.drawable.channel)
         generalAdapter.showPremiumIndicator = !isPremiumUser
         val templateAdapter = ComponentViewAdapter()
-        templateAdapter.insert(INTEGRATED_CIRCUIT, R.drawable.ic_import)
+        templateAdapter.insert(IMPORT_INTEGRATED_CIRCUIT, R.drawable.ic_import)
         templateAdapter.insert(INTEGRATED_CIRCUIT_INPUT_TOP, R.drawable.ic_i_top)
         templateAdapter.insert(INTEGRATED_CIRCUIT_INPUT_BOTTOM, R.drawable.ic_i_btm)
         templateAdapter.insert(INTEGRATED_CIRCUIT_INPUT_RIGHT, R.drawable.ic_i_rgt)

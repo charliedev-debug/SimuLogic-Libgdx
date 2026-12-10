@@ -13,6 +13,7 @@ import com.badlogic.gdx.backends.android.AndroidFragmentApplication
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.engine.simulogic.android.PremiumPurchaseActivity
+import org.engine.simulogic.android.SimulationActivity
 import org.engine.simulogic.android.SimulationLoop
 import org.engine.simulogic.android.circuits.components.CDefaults
 import org.engine.simulogic.android.circuits.components.CNode
@@ -23,6 +24,8 @@ import org.engine.simulogic.android.circuits.storage.UserSettings
 import org.engine.simulogic.android.events.MotionGestureListener
 import org.engine.simulogic.android.helpers.ErrorLogs
 import org.engine.simulogic.android.options.SimulationOptions
+import org.engine.simulogic.android.ui.adapters.RecentAdapter
+import org.engine.simulogic.android.ui.models.RecentItem
 import org.engine.simulogic.android.utilities.ReviewHelper
 import org.engine.simulogic.android.views.dialogs.AutoSaveDialog
 import org.engine.simulogic.android.views.dialogs.ChannelDialog
@@ -30,16 +33,19 @@ import org.engine.simulogic.android.views.dialogs.CustomBroadCastBusDialog
 import org.engine.simulogic.android.views.dialogs.CustomClockDialog
 import org.engine.simulogic.android.views.dialogs.CustomColorPickerDialog
 import org.engine.simulogic.android.views.dialogs.CustomDataBusDialog
+import org.engine.simulogic.android.views.dialogs.ImportAsDialog
 import org.engine.simulogic.android.views.dialogs.InfoDialog
 import org.engine.simulogic.android.views.dialogs.LabelAnchorDialog
 import org.engine.simulogic.android.views.dialogs.LabelDialog
 import org.engine.simulogic.android.views.dialogs.LoadingDialog
 import org.engine.simulogic.android.views.dialogs.LogErrorDialog
+import org.engine.simulogic.android.views.dialogs.ProjectListDialog
 import org.engine.simulogic.android.views.interfaces.IDialogLabelAnchorListener
 import org.engine.simulogic.android.views.interfaces.IDialogLabelListener
 import org.engine.simulogic.android.views.interfaces.ISimulationListener
 import org.engine.simulogic.android.views.models.BottomSheetViewModel
 import org.engine.simulogic.android.views.models.MenuViewModel
+import java.io.File
 
 class SimulationFragment : AndroidFragmentApplication() {
     private lateinit var projectOptions: ProjectOptions
@@ -561,8 +567,27 @@ class SimulationFragment : AndroidFragmentApplication() {
                 ComponentFloatingBottomSheet.DECODER_2_4_COMPONENT ->{
                     simulationLoop.componentManager.insertCDecoder23()
                 }
-                ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT ->{
-                    simulationLoop.componentManager.loadIntegratedCircuit()
+                ComponentFloatingBottomSheet.IMPORT_INTEGRATED_CIRCUIT ->{
+                    ProjectListDialog(requireContext(),object : RecentAdapter.OnItemClickListener{
+                        override fun onClick(item: RecentItem) {
+                            ImportAsDialog(requireContext(), object : ImportAsDialog.ImportModeListener{
+                                override fun mode(id: Int) {
+                                    when(id){
+                                        ImportAsDialog.MASKED_IC->{
+                                            simulationLoop.componentManager.importIntegratedCircuit(ProjectOptions(File(item.path).name, item.title,item.description,item.path,item.lastModified,ProjectOptions.OPEN), true)
+                                        }
+                                        ImportAsDialog.UNMASKED_IC->{
+                                            simulationLoop.componentManager.importIntegratedCircuit(ProjectOptions(File(item.path).name, item.title,item.description,item.path,item.lastModified,ProjectOptions.OPEN))
+                                        }
+                                    }
+                                }
+                            }).show()
+
+                        }
+                        override fun onDelete(item: RecentItem, index:Int) {
+
+                        }
+                    }).show()
                 }
 
                 ComponentFloatingBottomSheet.INTEGRATED_CIRCUIT_INPUT_TOP->{

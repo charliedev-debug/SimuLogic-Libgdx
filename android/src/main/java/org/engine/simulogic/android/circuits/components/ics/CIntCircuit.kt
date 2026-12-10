@@ -36,7 +36,7 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
     private var bottomIO = mutableListOf<ListNode>()
     private var leftIO = mutableListOf<ListNode>()
     private var rightIO = mutableListOf<ListNode>()
-    private var ioList = mutableListOf<ListNode>()
+     var ioList = mutableListOf<ListNode>()
     private var ioLabels = mutableListOf<ListNode?>()
     private var ioTopCount = 0
     private var ioBottomCount = 0
@@ -94,24 +94,21 @@ class CIntCircuit (x:Float, y:Float,rotationDirection:Int, private val title:Str
         var maxWidth = 0f
         var maxHeight = 0f
         val lineWidth = 2f
-        intCircuitConnection.onEach { circuit->
+
+        ioList.onEach { circuit->
             if(circuit.value is CCircuitIO){
                 when(circuit.value.ioDirection){
                     CCircuitIO.INPUT_TOP, CCircuitIO.OUTPUT_TOP ->{
                         topIO.add(circuit)
-                        ioList.add(circuit)
                     }
                     CCircuitIO.INPUT_BOTTOM, CCircuitIO.OUTPUT_BOTTOM ->{
                         bottomIO.add(circuit)
-                        ioList.add(circuit)
                     }
                     CCircuitIO.INPUT_LEFT, CCircuitIO.OUTPUT_LEFT ->{
                         leftIO.add(circuit)
-                        ioList.add(circuit)
                     }
                     CCircuitIO.INPUT_RIGHT, CCircuitIO.OUTPUT_RIGHT ->{
                         rightIO.add(circuit)
-                        ioList.add(circuit)
                     }
                 }
             }

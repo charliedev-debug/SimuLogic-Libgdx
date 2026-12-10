@@ -119,7 +119,7 @@ class DataTransferObject {
 
     data class LabelAnchorHelper(val label: CLabel, val anchorEntityId:Int, val alignment:Int)
 
-    data class ICHelper(val ic: CIntCircuit, val indices: MutableList<Int>)
+    data class ICHelper(val ic: CIntCircuit, val indices: MutableList<Int>, val icIOIndices: MutableList<Int>)
     data class ICIOHelper(val circuitIO: CCircuitIO, val ioLabelId:Int)
 
     fun writeData(
@@ -223,6 +223,11 @@ class DataTransferObject {
                         stream.writeInt(component.intCircuitConnection.size())
                         component.intCircuitConnection.onEach { circuit->
                             stream.writeInt(circuit.value.id)
+                        }
+                        stream.writeInt(component.ioList.size)
+                        // io inputs
+                        component.ioList.onEach { io->
+                            stream.writeInt(io.value.id)
                         }
                     }
 
@@ -422,6 +427,15 @@ class DataTransferObject {
                     while (icIndicesLength > 0){
                         icIndices.add(stream.readInt())
                         icIndicesLength--
+                    }
+                }
+                var icIOIndicesLength = if(type == CTypes.INTEGRATED_CIRCUIT) stream.readInt() else 0
+                val icIOIndices = mutableListOf<Int>()
+
+                if(type == CTypes.INTEGRATED_CIRCUIT){
+                    while(icIOIndicesLength > 0){
+                        icIOIndices.add(stream.readInt())
+                        icIOIndicesLength--
                     }
                 }
 
@@ -694,7 +708,7 @@ class DataTransferObject {
                     }
                     CTypes.INTEGRATED_CIRCUIT->{
                         connection.insertNode(ListNode(CIntCircuit(x, y, rotation, "IC", font,connection,scene).also { circuit ->
-                            ics.add(ICHelper(circuit,icIndices))
+                            ics.add(ICHelper(circuit,icIndices,icIOIndices))
                         }))
                     }
 
@@ -716,8 +730,6 @@ class DataTransferObject {
                 data.label.anchor = CAnchor(connection[data.anchorEntityId].value,data.alignment)
             }
             ios.onEach { circuitIOHelper->
-                println("CircuitIOLabel id ${circuitIOHelper.ioLabelId}")
-                println("CircuitIOLabel id ${circuitIOHelper.ioLabelId}")
                 if(circuitIOHelper.ioLabelId != -1 && circuitIOHelper.ioLabelId < connection.size()) {
                     val node = connection[circuitIOHelper.ioLabelId]
                     if (node.value is CLabel) {
@@ -728,6 +740,9 @@ class DataTransferObject {
             ics.onEach { helper->
                 helper.indices.forEach { cIndex->
                     helper.ic.intCircuitConnection.insertNode(connection[cIndex])
+                }
+                helper.icIOIndices.forEach { ioIndex->
+                    helper.ic.ioList.add(connection[ioIndex])
                 }
                 helper.ic.buildIntegratedCircuit()
             }

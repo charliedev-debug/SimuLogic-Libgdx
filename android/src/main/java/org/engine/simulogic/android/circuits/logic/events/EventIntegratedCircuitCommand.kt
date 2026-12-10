@@ -2,6 +2,7 @@ package org.engine.simulogic.android.circuits.logic.events
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.math.Vector2
+import org.engine.simulogic.android.circuits.components.ics.CCircuitIO
 import org.engine.simulogic.android.circuits.components.ics.CIntCircuit
 import org.engine.simulogic.android.circuits.logic.Connection
 import org.engine.simulogic.android.circuits.logic.ListNode
@@ -18,12 +19,22 @@ class EventIntegratedCircuitCommand (private val position: Vector2,
                                      private val scene: PlayGroundScene) : Command() {
 
     override fun execute() {
-        if(gestureListener.collisionDetector.isEmpty()) return
+        if(gestureListener.collisionDetector.isEmpty() && gestureListener.rangeSelect.isEmpty()) return
         val commandHistory = gestureListener.commandHistory
         ListNode(CIntCircuit(position.x, position.y, id, font, connection, scene).also { circuit ->
             // only insert components, ignore lines and signals
             gestureListener.collisionDetector.selectedItems.onEach { item->
                 circuit.intCircuitConnection.insertNode(item.caller)
+                if(item.caller.value is CCircuitIO){
+                    circuit.ioList.add(item.caller)
+                }
+            }
+            // in-case we selected this using the range selector
+            gestureListener.rangeSelect.rangeItems.onEach { item->
+                circuit.intCircuitConnection.insertNode(item.caller)
+                if(item.caller.value is CCircuitIO){
+                    circuit.ioList.add(item.caller)
+                }
             }
             circuit.buildIntegratedCircuit()
         }).also { node ->

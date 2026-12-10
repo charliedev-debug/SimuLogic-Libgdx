@@ -55,6 +55,11 @@ class Connection : Iterable<ListNode>, IUpdate {
         return parent.insertChild(from, to, signalFrom, signalTo, this,scene,pathFind = pathFind)
     }
 
+    fun insertConnectionObject(connection: Connection){
+        executionPoints.addAll(connection.executionPoints)
+        nodes.addAll(connection.nodes)
+        AutoSave.dataChanged = true
+    }
     override fun update() {
         synchronized(nodes) {
             forEach { it.update() }

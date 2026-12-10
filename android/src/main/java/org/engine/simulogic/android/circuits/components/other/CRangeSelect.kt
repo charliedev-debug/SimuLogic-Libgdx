@@ -170,6 +170,9 @@ open class CRangeSelect(initialX: Float, initialY: Float,protected val camera: O
         previousZoom = camera?.zoom?:1f
     }
 
+    fun isEmpty(): Boolean{
+        return rangeItems.isEmpty()
+    }
     override fun draw(spriteBatch: SpriteBatch) {
             sprite.draw(spriteBatch)
             data.forEach {

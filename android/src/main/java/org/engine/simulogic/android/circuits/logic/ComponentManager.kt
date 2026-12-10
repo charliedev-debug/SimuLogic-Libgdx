@@ -24,6 +24,7 @@ import org.engine.simulogic.android.circuits.logic.events.EventEncoderCommand
 import org.engine.simulogic.android.circuits.logic.events.EventFipFlopCommand
 import org.engine.simulogic.android.circuits.logic.events.EventFullAdderCommand
 import org.engine.simulogic.android.circuits.logic.events.EventHalfAdderCommand
+import org.engine.simulogic.android.circuits.logic.events.EventImportIntCommand
 import org.engine.simulogic.android.circuits.logic.events.EventInsertGroupCommand
 import org.engine.simulogic.android.circuits.logic.events.EventIntegratedCircuitCommand
 import org.engine.simulogic.android.circuits.logic.events.EventJKFlipFlopCommand
@@ -538,6 +539,14 @@ class ComponentManager(private val projectOptions: ProjectOptions,private val fo
                 break
             }
         }
+
+        for(i in 0 until gestureListener.rangeSelect.rangeItems.size){
+            val item = gestureListener.rangeSelect.rangeItems[i]
+            if(item.subject is CCircuitIO){
+                hasIO = true
+                break
+            }
+        }
         return hasIO
     }
 
@@ -571,6 +580,10 @@ class ComponentManager(private val projectOptions: ProjectOptions,private val fo
         }
     }
 
+    fun importIntegratedCircuit(projectOptions: ProjectOptions, masked: Boolean = false){
+        eventBridge.insertCommand(EventImportIntCommand(projectOptions,masked,"IMPORT",font,connection,gestureListener, scene))
+    }
+
     fun setLineColor(colorOn: Pallete?, colorOff: Pallete?){
       eventBridge.insertCommand(EventLineColorCommand(gestureListener,colorOn,colorOff))
     }
@@ -601,6 +614,12 @@ class ComponentManager(private val projectOptions: ProjectOptions,private val fo
 
     private fun readProject(){
         DataTransferObject().readData(projectOptions,gestureListener,connection,font, scene)
+    }
+
+    companion object{
+        fun readProject(projectOptions: ProjectOptions, gestureListener: MotionGestureListener,connection: Connection,font: BitmapFont,scene: PlayGroundScene){
+            DataTransferObject().readData(projectOptions,gestureListener,connection,font,scene)
+        }
     }
 
     private fun createProject(){
