@@ -4,6 +4,7 @@ import org.engine.simulogic.android.circuits.components.buttons.CPower
 import org.engine.simulogic.android.circuits.components.buttons.CPulseButton
 import org.engine.simulogic.android.circuits.components.gates.CSignal
 import org.engine.simulogic.android.circuits.components.generators.CClock
+import org.engine.simulogic.android.circuits.components.ics.CIntCircuit
 import org.engine.simulogic.android.circuits.components.lines.LineMarker
 import org.engine.simulogic.android.circuits.components.other.CGroup
 import org.engine.simulogic.android.circuits.components.wireless.CChannel
@@ -89,6 +90,12 @@ class DeleteCommand(private val scene: PlayGroundScene, private val connection: 
                         connection.insertNode(item.node)
                     }
                 }
+                is CIntCircuit ->{
+                    item.node.value.intCircuitConnection.onEach {
+                        it.value.isVisible = false
+                    }
+                    connection.insertNode(item.node)
+                }
                 else -> connection.insertNode(item.node)
             }
         }
@@ -99,6 +106,11 @@ class DeleteCommand(private val scene: PlayGroundScene, private val connection: 
             // if it's a group delete all the children
             if(item.node.value is CGroup){
                 item.node.value.deleteChildrenOnDetach = true
+            }
+            if(item.node.value is CIntCircuit ){
+            item.node.value.intCircuitConnection.onEach {
+                it.value.isVisible = true
+            }
             }
             item.node.detachSelf()
             item.children.forEach {

@@ -11,6 +11,7 @@ import org.engine.simulogic.android.circuits.components.CTypes
 import org.engine.simulogic.android.circuits.components.gates.CSignal
 import org.engine.simulogic.android.circuits.components.other.CRect
 import org.engine.simulogic.android.circuits.theme.EnvironmentTheme
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.scene.LayerEnums
 import org.engine.simulogic.android.scene.PlayGroundScene
 
@@ -193,7 +194,7 @@ class CBCDDisplay (x:Float, y:Float, private val scene: PlayGroundScene) : CNode
         }
     }
 
-    override fun contains(entity: CNode): CNode? {
+    override fun contains(entity: CNode): CollectableEntity? {
         val parentCollides = super.contains(entity)
         if(parentCollides != null){
             return parentCollides
@@ -209,7 +210,7 @@ class CBCDDisplay (x:Float, y:Float, private val scene: PlayGroundScene) : CNode
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
+    override fun contains(rect: Rectangle): CollectableEntity? {
         val parentCollides = super.contains(rect)
         if(parentCollides != null){
             return parentCollides

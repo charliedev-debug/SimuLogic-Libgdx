@@ -7,6 +7,7 @@ import org.engine.simulogic.android.circuits.components.interfaces.ICollidable
 import org.engine.simulogic.android.circuits.components.interfaces.IUpdate
 import org.engine.simulogic.android.circuits.components.lines.LineMarker
 import org.engine.simulogic.android.circuits.storage.AutoSave
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.scene.PlayGroundScene
 import java.util.Collections
 
@@ -111,9 +112,10 @@ class ListNode(val value : CNode,
         value.attachSelf()
     }
 
-    override fun contains(x: Float, y: Float): CNode? {
+    override fun contains(x: Float, y: Float): CollectableEntity? {
         if(!value.collidable) return null
         val parenNodeCollision = value.contains(x, y)
+           parenNodeCollision?.node = this
         if(parenNodeCollision != null){
             return parenNodeCollision
         }
@@ -126,10 +128,11 @@ class ListNode(val value : CNode,
         return null
     }
 
-    override fun contains(entity: CNode): CNode? {
+    override fun contains(entity: CNode): CollectableEntity? {
         if(!value.collidable) return null
         val parenNodeCollision = value.contains(entity)
         if(parenNodeCollision != null){
+            parenNodeCollision.node = this
             return parenNodeCollision
         }
             lineMarkersChildren.forEach { lineMarker ->
@@ -141,10 +144,11 @@ class ListNode(val value : CNode,
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
+    override fun contains(rect: Rectangle): CollectableEntity? {
         if(!value.collidable) return null
         val parenNodeCollision = value.contains(rect)
         if(parenNodeCollision != null){
+            parenNodeCollision.node = this
             return parenNodeCollision
         }
             lineMarkersChildren.forEach { lineMarker ->

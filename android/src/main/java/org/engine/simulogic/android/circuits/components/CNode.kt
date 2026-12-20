@@ -6,11 +6,10 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
-import org.engine.simulogic.android.circuits.components.gates.CSignal
 import org.engine.simulogic.android.circuits.components.interfaces.ICollidable
 import org.engine.simulogic.android.circuits.components.interfaces.IExecutable
-import org.engine.simulogic.android.circuits.components.other.CAnchor
-import org.engine.simulogic.android.circuits.components.other.CLabel
+import org.engine.simulogic.android.circuits.components.other.CGroup
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.scene.Entity
 
 open class CNode : Entity(), ICollidable,IExecutable{
@@ -25,6 +24,8 @@ open class CNode : Entity(), ICollidable,IExecutable{
     }
     private val centerPosition = Vector2()
     val translationVector = Vector2()
+    var groupRef: CGroup? = null
+    protected val collectableEntity = CollectableEntity(subject = this)
     var enableRotation = true
     override fun updatePosition(x: Float, y: Float) {
         sprite.apply {
@@ -115,23 +116,23 @@ open class CNode : Entity(), ICollidable,IExecutable{
         return  centerPosition.set(sprite.x, sprite.y)
     }
 
-    override fun contains(x: Float, y: Float): CNode? {
+    override fun contains(x: Float, y: Float): CollectableEntity? {
          if(sprite.boundingRectangle.contains(x, y) && collidable){
-             return this
+             return collectableEntity
          }
         return null
     }
 
-    override fun contains(entity: CNode): CNode? {
+    override fun contains(entity: CNode): CollectableEntity? {
         if(sprite.boundingRectangle.overlaps(entity.sprite.boundingRectangle) && collidable){
-            return this
+            return collectableEntity
         }
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
+    override fun contains(rect: Rectangle): CollectableEntity? {
         if(sprite.boundingRectangle.overlaps(rect) && collidable){
-            return this
+            return collectableEntity
         }
         return null
     }

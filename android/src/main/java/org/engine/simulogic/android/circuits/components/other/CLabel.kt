@@ -12,6 +12,7 @@ import org.engine.simulogic.android.circuits.components.CDefaults
 import org.engine.simulogic.android.circuits.components.CNode
 import org.engine.simulogic.android.circuits.components.CTypes
 import org.engine.simulogic.android.circuits.theme.EnvironmentTheme
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.scene.Entity
 import org.engine.simulogic.android.scene.LayerEnums
 import org.engine.simulogic.android.scene.PlayGroundScene
@@ -78,13 +79,13 @@ open class CLabel(private val font:BitmapFont, var fontSize:Float, var text:Stri
         }
     }
 
-    override fun contains(entity: CNode): CNode? {
+    override fun contains(entity: CNode): CollectableEntity? {
       val parentCollides = super.contains(entity)
         if(parentCollides != null){
             return parentCollides
         }
         if(sprite.boundingRectangle.overlaps(entity.getBoundingBox())){
-            return this
+            return collectableEntity
         }
         data.forEach {
             if(it is CNode){
@@ -97,7 +98,7 @@ open class CLabel(private val font:BitmapFont, var fontSize:Float, var text:Stri
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
+    override fun contains(rect: Rectangle): CollectableEntity? {
        val parentCollides = super.contains(rect)
         if(parentCollides != null){
             return parentCollides
@@ -113,7 +114,7 @@ open class CLabel(private val font:BitmapFont, var fontSize:Float, var text:Stri
         return null
     }
 
-    override fun contains(x: Float, y: Float): CNode? {
+    override fun contains(x: Float, y: Float): CollectableEntity? {
         return super.contains(x, y)
     }
 

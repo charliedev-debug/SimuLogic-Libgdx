@@ -90,8 +90,8 @@ class ConnectionManager(
 
             if (a.subject.type == CTypes.SIGNAL_OUT || a.subject.type == CTypes.Q_SIGNAL_OUT || a.subject.type == CTypes.Q_NOT_SIGNAL_OUT || a.subject.type == CTypes.C_SIGNAL_OUT || a.subject.type == CTypes.S_SIGNAL_OUT) {
                 connection.insertConnection(
-                    a.caller,
-                    b.caller,
+                    a.caller!!,
+                    b.caller!!,
                     a.subject.signalIndex,
                     b.subject.signalIndex,
                     scene
@@ -102,9 +102,9 @@ class ConnectionManager(
                 /*Cover the range signal edge cases*/
                 if(b.subject.type == CTypes.SIGNAL_RANGE_POINT){
                     connection.insertConnection(
-                        b.caller,
+                        b.caller!!,
                         ListNode(b.subject),
-                        a.caller,
+                        a.caller!!,
                         b.subject.signalIndex,
                         a.subject.signalIndex,
                         scene
@@ -117,9 +117,9 @@ class ConnectionManager(
                     }
                 }else if(a.subject.type == CTypes.SIGNAL_RANGE_POINT){
                     connection.insertConnection(
-                          a.caller,
+                          a.caller!!,
                         ListNode(a.subject),
-                        b.caller,
+                        b.caller!!,
                         a.subject.signalIndex,
                         b.subject.signalIndex,
                         scene
@@ -132,8 +132,8 @@ class ConnectionManager(
                     }
                 }else{
                     connection.insertConnection(
-                        b.caller,
-                        a.caller,
+                        b.caller!!,
+                        a.caller!!,
                         b.subject.signalIndex,
                         a.subject.signalIndex,
                         scene

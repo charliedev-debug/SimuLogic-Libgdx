@@ -13,8 +13,10 @@ import org.engine.simulogic.android.circuits.logic.Connection
 import org.engine.simulogic.android.circuits.logic.SnapAlign
 import org.engine.simulogic.android.circuits.tools.DataContainer
 import org.engine.simulogic.android.circuits.tools.DeleteCommand
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.events.CollisionDetector
 import org.engine.simulogic.android.events.MotionGestureListener
+import org.engine.simulogic.android.scene.Entity
 import org.engine.simulogic.android.scene.LayerEnums
 import org.engine.simulogic.android.scene.PlayGroundScene
 import kotlin.math.abs
@@ -38,7 +40,7 @@ class CGroup(
     private val lineMarkerRefBuffer = mutableListOf<LineMarker>()
     val componentGroupIds = mutableListOf<Int>()
     var gestureListener: MotionGestureListener? = null
-    var collectableChildren = true
+    var collectableChildren = false
     var deleteChildrenOnDetach = true
     init {
         pointSize = 60f
@@ -278,17 +280,25 @@ class CGroup(
             )
         }
         updateColor(if (selected) CDefaults.GROUP_SELECTED_COLOR else CDefaults.GROUP_UNSELECTED_COLOR)
+        dataContainer.onEach {
+            it.value.collidable = collectableChildren
+        }
     }
 
-    override fun contains(entity: CNode): CNode? {
-        if(collectableChildren){
-            dataContainer.forEach {
-                val childCollides = it.contains(entity)
-                if (childCollides != null) {
-                    return childCollides
-                }
-            }
-        }
+
+    fun childContains(entity: CNode): CollectableEntity?{
+        dataContainer.forEach {
+            it.value.collidable = collectableChildren
+              val childCollides = it.contains(entity)
+              if (childCollides != null) {
+                  childCollides.node = it
+                  return childCollides
+              }
+          }
+        return null
+    }
+
+    override fun contains(entity: CNode): CollectableEntity? {
         val parentCollides = super.contains(entity)
         if (parentCollides != null) {
             return parentCollides
@@ -296,22 +306,11 @@ class CGroup(
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
-
-        if(collectableChildren){
-            dataContainer.forEach {
-                val childCollides = it.contains(rect)
-                if (childCollides != null) {
-                    return childCollides
-                }
-            }
-       }
-
+    override fun contains(rect: Rectangle): CollectableEntity? {
         val parentCollides = super.contains(rect)
         if (parentCollides != null) {
             return parentCollides
         }
-
         return null
     }
 

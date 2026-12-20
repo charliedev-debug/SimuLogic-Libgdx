@@ -18,6 +18,7 @@ import org.engine.simulogic.android.circuits.components.other.Pallete
 import org.engine.simulogic.android.circuits.logic.Connection
 import org.engine.simulogic.android.circuits.logic.ListNode
 import org.engine.simulogic.android.circuits.theme.EnvironmentTheme
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.scene.Entity
 import org.engine.simulogic.android.scene.LayerEnums
 import org.engine.simulogic.android.scene.PlayGroundScene
@@ -771,11 +772,11 @@ class LineMarker(
         }
     }
 
-    override fun contains(x: Float, y: Float): CNode? {
+    override fun contains(x: Float, y: Float): CollectableEntity? {
         return null
     }
 
-    override fun contains(entity: CNode): CNode? {
+    override fun contains(entity: CNode): CollectableEntity? {
         for (i in 1 until signals.size - 1) {
             val obj = signals[i].contains(entity)
             if (obj != null) {
@@ -793,7 +794,7 @@ class LineMarker(
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
+    override fun contains(rect: Rectangle): CollectableEntity? {
         for (i in 1 until signals.size - 1) {
             val obj = signals[i].contains(rect)
             if (obj != null) {

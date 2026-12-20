@@ -15,7 +15,7 @@ import org.engine.simulogic.android.scene.PlayGroundScene
 
 class CollisionDetector(private val connection: Connection) {
 
-    var selectedItems = mutableListOf<CollisionItem>()
+    var selectedItems = mutableListOf<CollectableEntity>()
     var mode = MotionGestureListener.TOUCH_MODE
     var quadTreeInstance:QuadTree ? = null
     fun isNotEmpty(): Boolean {
@@ -37,7 +37,7 @@ class CollisionDetector(private val connection: Connection) {
     fun reset() {
         selectedItems.forEach {
             it.subject.selected = false
-            it.caller.value.selected = false
+            it.caller?.value?.selected = false
             if(it.subject is CRangeLine){
                 it.subject.reset()
             }else
@@ -48,7 +48,7 @@ class CollisionDetector(private val connection: Connection) {
         clear()
     }
 
-    operator fun get(index: Int): CollisionItem {
+    operator fun get(index: Int): CollectableEntity {
         return selectedItems[index]
     }
 
@@ -79,7 +79,8 @@ class CollisionDetector(private val connection: Connection) {
         }
         rangeSelect.rangeItems.clear()
         connection.forEach { node ->
-            val collidedObject = node.value.contains(rangeSelect)
+            val collectableEntity = node.value.contains(rangeSelect)
+            val collidedObject = collectableEntity?.subject //node.value.contains(rangeSelect)
             if (collidedObject != null &&
                 collidedObject !is CRangePoint &&
                 collidedObject != rangeSelect && node.value !is CSignal && node.value !is CRangeLine) {
@@ -90,7 +91,7 @@ class CollisionDetector(private val connection: Connection) {
 
     }
 
-    fun containsQ(entity: CNode,scene: PlayGroundScene):CollisionItem?{
+   /* fun containsQ(entity: CNode,scene: PlayGroundScene):CollisionItem?{
         //remove the previous items and add the new item if Touch or interact mode
         if (mode == MotionGestureListener.TOUCH_MODE || mode == MotionGestureListener.INTERACT_MODE || mode == MotionGestureListener.RANGED_SELECTION_MODE) {
             selectedItems.forEach {
@@ -111,7 +112,7 @@ class CollisionDetector(private val connection: Connection) {
                     when (mode) {
                         MotionGestureListener.CONNECTION_MODE if collidedObject is CSignal && collidedObject.parent !is LineMarker && node.value !is CGroup -> {
                             return CollisionItem(node, collidedObject).also { item ->
-                                selectedItems.add(item)
+                                selectedItems.add()
                             }
                         }
                         MotionGestureListener.INTERACT_MODE, MotionGestureListener.TOUCH_MODE -> {
@@ -134,7 +135,7 @@ class CollisionDetector(private val connection: Connection) {
             }
         }
         return null
-    }
+    }*/
 
     fun contains(entity: CNode): CollisionItem? {
         //remove the previous items and add the new item if Touch or interact mode
@@ -145,28 +146,30 @@ class CollisionDetector(private val connection: Connection) {
             reset()
         }
         connection.forEach { node ->
-            val collidedObject = node.contains(entity)
+            val collectableEntity = node.contains(entity)
+            val collidedObject = collectableEntity?.subject
             if (collidedObject != null && node.value.isVisible) {
+                collectableEntity.caller = node
                 // for connections only return touch events for input and output signals
                 when (mode) {
                     MotionGestureListener.CONNECTION_MODE if collidedObject is CSignal && /*collidedObject.parent !is LineMarker &&*/ node.value !is CGroup -> {
                         return CollisionItem(node, collidedObject).also { item ->
-                            selectedItems.add(item)
+                            selectedItems.add(collectableEntity)
                         }
                     }
                     MotionGestureListener.INTERACT_MODE, MotionGestureListener.TOUCH_MODE -> {
                         return CollisionItem(node, collidedObject).also { item ->
-                            selectedItems.add(item)
+                            selectedItems.add(collectableEntity)
                         }
                     }
                     MotionGestureListener.SELECTION_MODE if collidedObject !is CSignal -> {
                         return CollisionItem(node, collidedObject).also { item ->
-                            selectedItems.add(item)
+                            selectedItems.add(collectableEntity)
                         }
                     }
                     MotionGestureListener.RANGED_SELECTION_MODE -> {
                         return CollisionItem(node, collidedObject).also { item ->
-                            selectedItems.add(item)
+                            selectedItems.add(collectableEntity)
                         }
                     }
                 }

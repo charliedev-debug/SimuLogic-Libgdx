@@ -93,7 +93,10 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
             sendRangeItemsToDataContainer()
         }else {
             collisionDetector.selectedItems.forEach { item ->
-               dataContainer.insert(item.caller)
+                item.caller?.also { node->
+                    dataContainer.insert(node)
+                }
+
             }
         }
     }
@@ -106,7 +109,10 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
             }
         }else{
             collisionDetector.selectedItems.forEach { item ->
-                anchorList.add(CAnchor(item.caller.value,alignment))
+                item.caller?.also { node ->
+                    anchorList.add(CAnchor(node.value,alignment))
+                }
+
             }
         }
         collisionDetector.reset()
@@ -120,7 +126,10 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
             sendRangeItemsToDataContainer()
         }else {
             collisionDetector.selectedItems.forEach { item ->
-                dataContainer.insert(item.caller)
+                item.caller?.also { node ->
+                    dataContainer.insert(node)
+                }
+
             }
         }
     }
@@ -155,7 +164,9 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
                     }
                     // deletes the whole component
                     else -> {
-                        dataContainer.insert(item.caller)
+                        item.caller?.also { caller ->
+                            dataContainer.insert(caller)
+                        }
                     }
                 }
             }
@@ -217,7 +228,9 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
             }
         }else if(collisionDetector.mode == SELECTION_MODE){
             collisionDetector.selectedItems.forEach { item ->
-                dataContainer.insert(item.caller)
+                item.caller?.also { node ->
+                    dataContainer.insert(node)
+                }
             }
             if(dataContainer.isNotEmpty()) {
                 connection.insertNode(
@@ -249,7 +262,10 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
 
     fun insertGroup(position: Vector2){
         collisionDetector.selectedItems.forEach { item ->
-            dataContainer.insert(item.caller)
+            item.caller?.also { node ->
+                dataContainer.insert(node)
+            }
+
         }
         if(dataContainer.isNotEmpty()) {
             connection.insertNode(
@@ -278,9 +294,12 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
         collisionDetector.selectedItems.forEach { item ->
             if (item.subject is CGroup){
                 item.subject.deleteChildrenOnDetach = false
-                item.caller.detachSelf()
+                item.subject.dataContainer.onEach {
+                    it.value.collidable = true
+                }
+                item.caller?.detachSelf()
                 connection.removeNode(item.caller)
-                commandHistory.execute(GroupRemoveCommand(item.caller, connection,false))
+                commandHistory.execute(GroupRemoveCommand(item.caller!!, connection,false))
             }
         }
         collisionDetector.reset()
@@ -444,7 +463,7 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
             collisionDetector.reset()
         }
         // for better editing experience handle on touch events when the finger is off the element
-        if(collisionDetector.mode == TOUCH_MODE|| collisionDetector.mode == SELECTION_MODE||collisionDetector.mode == CONNECTION_MODE) {
+        if (collisionDetector.mode == TOUCH_MODE || collisionDetector.mode == SELECTION_MODE || collisionDetector.mode == CONNECTION_MODE) {
             collisionDetector.contains(rectPointer)?.also { collisionItem ->
                 collisionItem.subject.selected = collisionItem.subject.selected.not()
                 rectPointer.selectedNode = collisionItem.subject
@@ -453,15 +472,48 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
                     moveCommand.oldPosition.set(coord.x, coord.y)
                 }
             }
+
+            if(collisionDetector.selectedItems.isNotEmpty()) {
+                val item = collisionDetector.selectedItems[0]
+                if (item.subject is CGroup) {
+                    if (item.subject.collectableChildren) {
+                        item.subject.childContains(rectPointer)?.also { childNode ->
+                            collisionDetector.reset()
+                            collisionDetector.selectedItems.add(childNode)
+                            childNode.caller = childNode.node
+                            rectPointer.selectedNode = childNode.subject
+                            childNode.subject.selected = !childNode.subject.selected
+                        }
+                    }
+                }
+            }
         }
         //double tap to enable and disable groups
-        if(count > 1) {
-            collisionDetector.selectedItems.forEach {
-                if (it.subject is CGroup) {
-                    it.subject.collectableChildren = !it.subject.collectableChildren
-                }
-                if (it.subject is CPulseButton) {
-                    it.subject.toggleAction()
+        if(count >= 2) {
+            if (collisionDetector.selectedItems.isNotEmpty()) {
+                val item = collisionDetector.selectedItems[0]
+                when(item.subject){
+                    is CGroup ->{
+                        touch.set(x,y, 0f)
+                        camera.unproject(touch)
+                        rectPointer.updatePosition(touch.x, touch.y)
+                        item.subject.collectableChildren = !item.subject.collectableChildren
+                        if(item.subject.collectableChildren){
+                            item.subject.selected = false
+                            item.subject.childContains(rectPointer)?.also { childNode ->
+                                collisionDetector.reset()
+                                collisionDetector.selectedItems.add(childNode)
+                                childNode.caller = childNode.node
+                                rectPointer.selectedNode = childNode.subject
+                                childNode.subject.selected = !childNode.subject.selected
+                            }
+                        }else{
+                            item.subject.selected = true
+                        }
+                    }
+                    is CPulseButton->{
+                        item.subject.toggleAction()
+                    }
                 }
             }
         }

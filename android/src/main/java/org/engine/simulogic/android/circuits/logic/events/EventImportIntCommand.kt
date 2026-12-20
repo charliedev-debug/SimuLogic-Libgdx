@@ -4,6 +4,7 @@ import org.engine.simulogic.android.circuits.logic.ComponentManager
 import org.engine.simulogic.android.circuits.logic.Connection
 import org.engine.simulogic.android.circuits.storage.ProjectOptions
 import org.engine.simulogic.android.circuits.tools.Command
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.events.CollisionDetector.CollisionItem
 import org.engine.simulogic.android.events.MotionGestureListener
 import org.engine.simulogic.android.scene.PlayGroundScene
@@ -23,7 +24,8 @@ class EventImportIntCommand(private val projectOptions: ProjectOptions,
 
         ioConnection.forEach { circuit ->
             gestureListener.collisionDetector.selectedItems.add(
-                CollisionItem(
+                CollectableEntity(
+                    circuit,
                     circuit,
                     circuit.value
                 )

@@ -10,10 +10,10 @@ class EventRotateCommand(private val gestureListener: MotionGestureListener) : C
     override fun execute() {
         val rotateCommand = RotateCommand()
         gestureListener.collisionDetector.selectedItems.forEach { item->
-            val pRotation = item.caller.value.rotationDirection
-            item.caller.value.rotateRight()
-            val nRotation = item.caller.value.rotationDirection
-            RotateCommand.RotateItem(pRotation,nRotation,item.caller.value).also {item->
+            val pRotation = item.caller!!.value.rotationDirection
+            item.caller!!.value.rotateRight()
+            val nRotation = item.caller!!.value.rotationDirection
+            RotateCommand.RotateItem(pRotation,nRotation,item.caller!!.value).also {item->
                 rotateCommand.insert(item)
             }
         }

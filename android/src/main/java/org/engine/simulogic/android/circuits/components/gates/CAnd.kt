@@ -10,6 +10,7 @@ import org.engine.simulogic.android.circuits.components.lines.CLine
 import org.engine.simulogic.android.scene.LayerEnums
 import org.engine.simulogic.android.scene.PlayGroundScene
 import org.engine.simulogic.android.circuits.theme.EnvironmentTheme
+import org.engine.simulogic.android.events.CollectableEntity
 
 class CAnd(x:Float, y:Float,rotationDirection:Int = ROTATE_RIGHT, private val scene: PlayGroundScene) :CNode(){
 
@@ -180,7 +181,7 @@ class CAnd(x:Float, y:Float,rotationDirection:Int = ROTATE_RIGHT, private val sc
         }
     }
 
-    override fun contains(entity: CNode): CNode? {
+    override fun contains(entity: CNode): CollectableEntity? {
         val parentCollides = super.contains(entity)
         if(parentCollides != null){
             return parentCollides
@@ -196,7 +197,7 @@ class CAnd(x:Float, y:Float,rotationDirection:Int = ROTATE_RIGHT, private val sc
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
+    override fun contains(rect: Rectangle): CollectableEntity? {
         val parentCollides = super.contains(rect)
         if(parentCollides != null){
             return parentCollides
@@ -212,7 +213,7 @@ class CAnd(x:Float, y:Float,rotationDirection:Int = ROTATE_RIGHT, private val sc
         return null
     }
 
-    override fun contains(x: Float, y: Float): CNode? {
+    override fun contains(x: Float, y: Float): CollectableEntity? {
         return super.contains(x, y)
     }
 

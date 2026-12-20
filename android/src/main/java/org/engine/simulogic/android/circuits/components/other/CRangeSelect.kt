@@ -11,6 +11,7 @@ import org.engine.simulogic.android.circuits.components.CNode
 import org.engine.simulogic.android.circuits.components.CTypes
 import org.engine.simulogic.android.circuits.logic.Connection
 import org.engine.simulogic.android.circuits.theme.EnvironmentTheme
+import org.engine.simulogic.android.events.CollectableEntity
 import org.engine.simulogic.android.events.CollisionDetector
 import org.engine.simulogic.android.scene.LayerEnums
 import org.engine.simulogic.android.scene.PlayGroundScene
@@ -180,7 +181,7 @@ open class CRangeSelect(initialX: Float, initialY: Float,protected val camera: O
             }
     }
 
-    override fun contains(entity: CNode): CNode? {
+    override fun contains(entity: CNode): CollectableEntity? {
         data.forEach {
             if(it is CNode){
                 val childCollides = it.contains(entity)
@@ -199,7 +200,7 @@ open class CRangeSelect(initialX: Float, initialY: Float,protected val camera: O
         return null
     }
 
-    override fun contains(rect: Rectangle): CNode? {
+    override fun contains(rect: Rectangle): CollectableEntity? {
         data.forEach {
             if(it is CNode){
                 val childCollides = it.contains(rect)

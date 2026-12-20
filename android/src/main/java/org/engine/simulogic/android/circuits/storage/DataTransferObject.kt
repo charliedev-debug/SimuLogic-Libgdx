@@ -739,7 +739,10 @@ class DataTransferObject {
             }
             ics.onEach { helper->
                 helper.indices.forEach { cIndex->
-                    helper.ic.intCircuitConnection.insertNode(connection[cIndex])
+                    connection[cIndex].also { node->
+                        helper.ic.intCircuitConnection.insertNode(node)
+                        node.value.isVisible = false
+                    }
                 }
                 helper.icIOIndices.forEach { ioIndex->
                     helper.ic.ioList.add(connection[ioIndex])

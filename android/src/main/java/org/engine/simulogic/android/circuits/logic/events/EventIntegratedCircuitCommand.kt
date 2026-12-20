@@ -22,17 +22,47 @@ class EventIntegratedCircuitCommand (private val position: Vector2,
         if(gestureListener.collisionDetector.isEmpty() && gestureListener.rangeSelect.isEmpty()) return
         val commandHistory = gestureListener.commandHistory
         ListNode(CIntCircuit(position.x, position.y, id, font, connection, scene).also { circuit ->
+
             // only insert components, ignore lines and signals
-            gestureListener.collisionDetector.selectedItems.onEach { item->
-                circuit.intCircuitConnection.insertNode(item.caller)
-                if(item.caller.value is CCircuitIO){
-                    circuit.ioList.add(item.caller)
+            gestureListener.collisionDetector.selectedItems.onEach{item->
+
+                item.caller?.value?.also { circuit ->
+                    if(circuit is CIntCircuit){
+                        circuit.ioList.onEach {io->
+                            io.value.isVisible = false
+                        }
+                        circuit.intCircuitConnection.onEach {
+                            it.value.isVisible = false
+                        }
+                    }
                 }
+
+            }
+            gestureListener.rangeSelect.rangeItems.onEach{item->
+                if(item.caller.value is CIntCircuit){
+                    item.caller.value.ioList.onEach {io->
+                        io.value.isVisible = false
+                    }
+                    item.caller.value.intCircuitConnection.onEach {
+                        it.value.isVisible = false
+                    }
+                }
+            }
+            gestureListener.collisionDetector.selectedItems.onEach { item->
+                item.caller?.also { node ->
+                    circuit.intCircuitConnection.insertNode(node)
+                    if(node.value is CCircuitIO && node.value.isVisible){
+                        circuit.ioList.add(node)
+                    }
+                    // hide all masked nodes
+                    node.value.isVisible = false
+                }
+
             }
             // in-case we selected this using the range selector
             gestureListener.rangeSelect.rangeItems.onEach { item->
                 circuit.intCircuitConnection.insertNode(item.caller)
-                if(item.caller.value is CCircuitIO){
+                if(item.caller.value is CCircuitIO && item.caller.value.isVisible){
                     circuit.ioList.add(item.caller)
                 }
             }
