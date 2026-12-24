@@ -15,15 +15,15 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import org.engine.simulogic.R
 import org.engine.simulogic.android.PremiumPurchaseActivity
 import org.engine.simulogic.android.SimulationActivity
+import org.engine.simulogic.android.TutorialListActivity
+import org.engine.simulogic.android.TutorialViewActivity
 import org.engine.simulogic.android.circuits.storage.DataTransferObject
 import org.engine.simulogic.android.circuits.storage.ProjectOptions
 import org.engine.simulogic.android.circuits.storage.UserSettings
@@ -63,6 +63,20 @@ class HomeFragment : Fragment() {
         }
         runBlocking {
             isPremiumUser = userSettings.getDataBoolean(requireContext(), UserSettings.PREMIUM_USER,false).first()
+        }
+
+        val appHelp = root.findViewById<View>(R.id.app_help)
+        val logicTutorial = root.findViewById<View>(R.id.logic_tutorial)
+        appHelp.setOnClickListener {
+            Intent(context, TutorialListActivity::class.java).also { intent->
+                startActivity(intent)
+            }
+        }
+
+        logicTutorial.setOnClickListener {
+            Intent(context, TutorialListActivity::class.java).also { intent->
+                startActivity(intent)
+            }
         }
         val importProjectActivityLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result->
             if(result.resultCode == Activity.RESULT_OK && result.data != null){

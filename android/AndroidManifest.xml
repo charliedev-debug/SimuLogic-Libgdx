@@ -93,7 +93,26 @@ xmlns:tools="http://schemas.android.com/tools">
             <category android:name="android.intent.category.OPENABLE" />
         </intent-filter>
     </activity>
-
+    <activity
+        android:name="org.engine.simulogic.android.TutorialViewActivity"
+        android:exported="true"
+        android:label="@string/title_activity_tutorial"
+        android:theme="@style/Kanagawa">
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.OPENABLE" />
+        </intent-filter>
+    </activity>
+    <activity
+        android:name="org.engine.simulogic.android.TutorialListActivity"
+        android:exported="true"
+        android:label="@string/title_activity_tutorial"
+        android:theme="@style/Kanagawa">
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.OPENABLE" />
+        </intent-filter>
+    </activity>
     <activity
         android:name="org.engine.simulogic.android.PremiumPurchaseActivity"
         android:exported="true"
