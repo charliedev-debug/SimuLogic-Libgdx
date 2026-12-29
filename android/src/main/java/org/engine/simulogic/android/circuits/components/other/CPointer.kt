@@ -89,7 +89,7 @@ class CPointer (x:Float, y:Float, val camera: OrthographicCamera,val connection:
                     // perform acrossY
                     tree.searchMultiple(collideRangeCenterY.getBoundingBox(), collidedItems)
                     // filter out components that are off-screen & exclude origin
-                    collidedItems.removeIf { it.value.contains(collideRangeViewPort) == null}
+                    collidedItems.removeIf { it.value.contains(collideRangeViewPort) == null || !it.value.isVisible}
                     if(collidedItems.isNotEmpty()){
                         collidedItems.sortBy {  it.value.getPosition().y}
                         scene.getLayerById(LayerEnums.CONNECTION_LAYER.name).also { connectionLayer ->
@@ -130,7 +130,7 @@ class CPointer (x:Float, y:Float, val camera: OrthographicCamera,val connection:
                       // perform acrossX
                    tree.searchMultiple(collideRangeCenterX.getBoundingBox(), collidedItems)
                     // filter out components that are off-screen & exclude origin
-                    collidedItems.removeIf { it.value.contains(collideRangeViewPort) == null}
+                    collidedItems.removeIf { it.value.contains(collideRangeViewPort) == null || !it.value.isVisible}
                     if(collidedItems.isNotEmpty()){
                         collidedItems.sortBy { it.value.getPosition().x }
                         scene.getLayerById(LayerEnums.CONNECTION_LAYER.name).also { connectionLayer ->

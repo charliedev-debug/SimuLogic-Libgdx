@@ -33,6 +33,8 @@ class EventUnmaskIntegratedCircuitCommand (private val gestureListener: MotionGe
             // delete all created integrated circuits
             gestureListener.delete()
             data.onEach { intCircuit ->
+                gestureListener.collisionDetector.reset()
+                val groupRef = intCircuit.groupRef
                 //group all the IC items
                 intCircuit.intCircuitConnection.forEach { circuit ->
                     gestureListener.collisionDetector.selectedItems.add(
@@ -42,10 +44,14 @@ class EventUnmaskIntegratedCircuitCommand (private val gestureListener: MotionGe
                             circuit.value
                         )
                     )
+                    circuit.value.groupRef = null
                 }
-                gestureListener.insertGroup(intCircuit.getPosition())
+                intCircuit.groupRef = null
+                groupRef?.resolve()
+                gestureListener.insertGroup(intCircuit.getPosition())?.also {createdGroup->
+                    groupRef?.insert(createdGroup)
+                }
             }
-
             innerIc.onEach { ic->
                 ic.intCircuitConnection.forEach {
                     it.value.isVisible = false

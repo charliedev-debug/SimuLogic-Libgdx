@@ -260,7 +260,8 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
         setMode(TOUCH_MODE)
     }
 
-    fun insertGroup(position: Vector2){
+    fun insertGroup(position: Vector2): ListNode?{
+        var createdGroupObject: ListNode? = null
         collisionDetector.selectedItems.forEach { item ->
             item.caller?.also { node ->
                 dataContainer.insert(node)
@@ -283,11 +284,13 @@ class MotionGestureListener(val camera:OrthographicCamera, private val connectio
                         group.gestureListener = this
                     }
                 ).also { node ->
+                    createdGroupObject = node
                     commandHistory.execute(GroupInsertCommand(node, connection))
                 }
             )
         }
         collisionDetector.reset()
+        return createdGroupObject
     }
 
     fun removeGroup(){

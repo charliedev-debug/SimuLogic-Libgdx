@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.engine.simulogic.R
 import org.engine.simulogic.android.circuits.storage.UserSettings
 import org.engine.simulogic.android.helpers.ActivityHelpers
+import org.engine.simulogic.android.tutorials.AppWalkthroughManager
 import org.engine.simulogic.android.ui.adapters.TutorialListAdapter
 
 class TutorialListActivity :AppCompatActivity(){
@@ -30,21 +31,16 @@ class TutorialListActivity :AppCompatActivity(){
         findViewById<Toolbar>(R.id.toolbar).setNavigationOnClickListener {
             finish()
         }
-        val tutorialListRecyclerView = findViewById<RecyclerView>(R.id.tutorial_list)
-        val tutorialListAdapter = TutorialListAdapter()
-        tutorialListRecyclerView.layoutManager = LinearLayoutManager(this)
-        tutorialListAdapter.insert("Project creation & management","How to create and manage projects")
-        tutorialListAdapter.insert("Menu & Modes","Actions and mode operations.")
-        tutorialListAdapter.insert("Components","Components and their functions")
-        tutorialListAdapter.insert("Simulation Statistics","Environments statistics.")
-        tutorialListAdapter.insert("Connections","How to create, delete and manage connections.")
-        tutorialListAdapter.insert("Selection","Touch, selection and range selection.")
-        tutorialListAdapter.insert("Interaction","How the interact mode works.")
-        tutorialListAdapter.insert("Labelling Components","Creating labels efficiently and text management.")
-        tutorialListAdapter.insert("Wire-Coding","How to create color coded wires.")
-        tutorialListAdapter.insert("Wire-Management","How to manage wires properly")
-        tutorialListAdapter.insert("Grouping","How to group and manage projects.")
-        tutorialListAdapter.insert("Creating an IC","How to create integrated circuits")
-        tutorialListRecyclerView.adapter = tutorialListAdapter
+         AppWalkthroughManager().also { appWalkthroughManager ->
+             val tutorialListRecyclerView = findViewById<RecyclerView>(R.id.tutorial_list)
+             val tutorialListAdapter = TutorialListAdapter()
+             tutorialListRecyclerView.layoutManager = LinearLayoutManager(this)
+             appWalkthroughManager.load(this@TutorialListActivity)
+             appWalkthroughManager.tutorialList.onEach {
+                 tutorialListAdapter.insert(it)
+             }
+             tutorialListRecyclerView.adapter = tutorialListAdapter
+        }
+
     }
 }

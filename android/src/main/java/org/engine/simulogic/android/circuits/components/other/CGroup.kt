@@ -10,6 +10,7 @@ import org.engine.simulogic.android.circuits.components.gates.CSignal
 import org.engine.simulogic.android.circuits.components.lines.CLine
 import org.engine.simulogic.android.circuits.components.lines.LineMarker
 import org.engine.simulogic.android.circuits.logic.Connection
+import org.engine.simulogic.android.circuits.logic.ListNode
 import org.engine.simulogic.android.circuits.logic.SnapAlign
 import org.engine.simulogic.android.circuits.tools.DataContainer
 import org.engine.simulogic.android.circuits.tools.DeleteCommand
@@ -68,9 +69,17 @@ class CGroup(
         adjustView()
     }
 
+    fun insert(node: ListNode){
+        dataContainer.insert(node)
+        node.value.groupRef = this
+    }
+
     // insert range
     fun insert(inputContainer: DataContainer, range: CRangeSelect) {
         inputContainer.insertTo(dataContainer)
+        dataContainer.forEach {
+            it.value.groupRef = this
+        }
         setSize(range.getWidth(), range.getHeight())
         updatePosition(range.getPosition().x, range.getPosition().y)
         adjustView()
@@ -79,6 +88,9 @@ class CGroup(
     // insert selection
     fun insert(inputContainer: DataContainer) {
         inputContainer.insertTo(dataContainer)
+        dataContainer.forEach {
+            it.value.groupRef = this
+        }
         dataContainer.sortX()
         val firstX = dataContainer.first()
         val lastX = dataContainer.last()
@@ -101,7 +113,10 @@ class CGroup(
 
     fun loadFromIds(connection: Connection) {
         componentGroupIds.forEach { index ->
-            dataContainer.insert(connection[index])
+            connection[index].also {
+                dataContainer.insert(it)
+                it.value.groupRef = this
+            }
         }
         previousPosition.setZero()
         setSize(initialWidth, initialHeight)
@@ -166,9 +181,10 @@ class CGroup(
     override fun detachSelf() {
         super.detachSelf()
         deleteCommand.reset()
-        dataContainer.forEach { node ->
-            if(deleteChildrenOnDetach) {
-                deleteCommand.insert(DeleteCommand.DeleteItem(node))
+        if(deleteChildrenOnDetach) {
+            dataContainer.forEach { node ->
+               deleteCommand.insert(DeleteCommand.DeleteItem(node))
+                node.value.groupRef = null
             }
         }
         lines.forEach {
@@ -192,6 +208,9 @@ class CGroup(
                 layer.attachChild(it)
             }
         }
+        dataContainer.forEach {
+            it.value.groupRef = this
+        }
         deleteCommand.undo()
     }
 
@@ -200,6 +219,16 @@ class CGroup(
         previousPosition.setZero()
     }
 
+    fun resolve(){
+      for(i in dataContainer.size() - 1 downTo 0){
+          dataContainer[i].also { node ->
+              if(node.value.groupRef == null){
+                  node.value.isVisible = true
+                  dataContainer.remove(i)
+              }
+          }
+      }
+    }
     override fun update() {
         val signalTopLeft = signals[0] as CRangePoint
         val signalTopRight = signals[1] as CRangePoint

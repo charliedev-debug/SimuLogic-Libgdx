@@ -21,6 +21,9 @@ class TutorialListAdapter : RecyclerView.Adapter<TutorialListAdapter.TutorialLis
                 itemView.findViewById<MaterialTextView>(R.id.description).text = item.description
                 itemView.findViewById<MaterialCardView>(R.id.cardView).setOnClickListener {
                     Intent(itemView.context, TutorialViewActivity::class.java).also { intent->
+                        intent.putExtra("title",item.title)
+                        intent.putExtra("description",item.description)
+                        intent.putExtra("path",item.path)
                         itemView.context.startActivity(intent)
                     }
                 }

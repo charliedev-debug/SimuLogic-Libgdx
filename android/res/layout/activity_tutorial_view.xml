@@ -1,85 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scrollView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
-            <TextView
-                android:id="@+id/tutorial_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="120dp"/>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-    <LinearLayout
-        android:id="@+id/bottom_navigation_options"
-        android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".android.TutorialViewActivity">
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
+        android:background="?attr/backgroundColor"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="50dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginStart="10dp"
-        android:layout_marginEnd="10dp"
-        android:layout_gravity="center_vertical">
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/prev"
-            android:layout_width="100dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:text="Prev"
-            app:icon="@drawable/back"
-            app:iconSize="12dp"
-            app:iconPadding="8dp"
-            app:iconGravity="textStart"
-            app:iconTint="?attr/colorOnBackground"
-            android:textFontWeight="300"
-            style="@style/customButtonStyle"/>
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:focusable="true"
-            android:clickable="true"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:background="@drawable/simulate_background_shape"
-            android:padding="5dp">
-            <TextView
-                android:text="SIMULATE"
-                android:padding="10dp"
-                android:textSize="20dp"
-                android:textStyle="bold"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent" />
-
-        </LinearLayout>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/next"
-            android:layout_width="100dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            app:icon="@drawable/next"
-            app:iconSize="12dp"
-            app:iconPadding="8dp"
-            app:iconGravity="textEnd"
-            app:iconTint="?attr/colorOnBackground"
-            android:text="Next"
-            android:textFontWeight="300"
-            style="@style/customButtonStyle"/>
-    </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_width="match_parent">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width = "match_parent"
+            android:layout_height = "?attr/actionBarSize"
+            android:background="?attr/backgroundColor"
+            app:titleTextColor="?attr/colorOnBackground"
+            app:title="Tutorials"
+            app:navigationIcon="@drawable/back"/>
+    </com.google.android.material.appbar.AppBarLayout>
+    <include layout="@layout/content_tutorial_view" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -54,12 +54,26 @@
                     android:text="Sample tutorial projects with varying difficulty levels."
                     android:textSize="10dp"/>
             </LinearLayout>
-            <androidx.appcompat.widget.AppCompatImageView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:srcCompat="@drawable/next"
-                android:tint="?attr/colorOnSurface"
-                android:padding="10dp"/>
+                android:layout_marginEnd="5dp"
+                android:orientation="horizontal">
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="?attr/colorOnSurface"
+                    android:text="Difficulty: "
+                    android:textSize="11dp"/>
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/difficulty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/easy"
+                    android:textFontWeight="300"
+                    android:text="Easy"
+                    android:textSize="10dp"/>
+            </LinearLayout>
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
